@@ -171,9 +171,22 @@ class CallSession extends ChangeNotifier {
     required String id,
     required String me,
   }) async {
-    final snap = await _db.collection('calls').doc(id).get();
-    final d = snap.data();
-    if (d == null || d['calleeId'] != me) throw const CallGone();
+    final ref = _db.collection('calls').doc(id);
+    // Claim the call before a camera/microphone permission dialog opens.
+    // A transaction prevents two devices from answering the same call and
+    // prevents a late answer from reviving an already finished call.
+    final d = await _db.runTransaction((tx) async {
+      final data = (await tx.get(ref)).data();
+      if (data == null || data['calleeId'] != me ||
+          data['status'] != CallStatus.ringing) {
+        throw const CallGone();
+      }
+      tx.update(ref, {
+        'status': CallStatus.accepted,
+        'acceptedAt': FieldValue.serverTimestamp(),
+      });
+      return data;
+    });
     final s = CallSession._(
       id: id,
       me: me,
@@ -185,10 +198,8 @@ class CallSession extends ChangeNotifier {
       outgoing: false,
       video: d['video'] == true,
     );
-    if (d['status'] != CallStatus.ringing) {
-      s._finish(endText('${d['status']}', outgoing: false));
-      return s;
-    }
+    s._status = CallStatus.accepted;
+    s._accepted = true;
     try {
       await s._setup();
       s._docReady = true;
@@ -202,8 +213,6 @@ class CallSession extends ChangeNotifier {
       await s._pc!.setLocalDescription(ans);
       await s._doc.update({
         'answer': {'type': ans.type, 'sdp': ans.sdp},
-        'status': CallStatus.accepted,
-        'acceptedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
       await s._close();
@@ -301,7 +310,14 @@ class CallSession extends ChangeNotifier {
       if (d == null || _closed) return;
       final status = '${d['status']}';
       _status = status;
-      if (status == CallStatus.accepted) _accepted = true;
+      if (status == CallStatus.accepted) {
+        _accepted = true;
+        if (outgoing && phase == CallPhase.ringing) {
+          _ringTimer?.cancel();
+          phase = CallPhase.connecting;
+          notifyListeners();
+        }
+      }
       if (outgoing && status == CallStatus.accepted && !_remoteSet && !_answerApplying) {
         final a = d['answer'];
         if (a is Map) {

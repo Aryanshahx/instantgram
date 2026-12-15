@@ -338,7 +338,16 @@ VoidCallback showSwitching(BuildContext context, String username, {String photoU
             key: const ValueKey('switching'),
             mainAxisSize: MainAxisSize.min,
             children: [
-              Avatar(url: photoUrl, name: username, size: 64),
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Avatar(url: photoUrl, name: username, size: 64),
+                  const Opacity(
+                    opacity: 0.35,
+                    child: Shimmer(child: SkeletonBox(height: 64, circle: true)),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               Text(
                 username.isEmpty

@@ -24,7 +24,6 @@ import '../../../shared/widgets/ig_text_field.dart';
 import '../../../shared/widgets/media_view.dart';
 import '../../../shared/widgets/post_grid.dart';
 import '../../../shared/widgets/user_tile.dart';
-import '../../../shared/widgets/suggested_accounts.dart';
 import '../../post/data/post_repository.dart';
 import '../../profile/data/user_repository.dart';
 import '../../chats/data/group_repository.dart';
@@ -360,7 +359,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 header,
-                if (!hasQuery) const SliverToBoxAdapter(child: SuggestedAccounts()),
                 ...body,
                 const SliverToBoxAdapter(child: SizedBox(height: 110)),
               ],

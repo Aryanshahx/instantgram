@@ -39,7 +39,9 @@ class _SuggestedAccountsState extends State<SuggestedAccounts> {
         .orderBy('followersCount', descending: true)
         .limit(50)
         .get();
-    return result.docs.map(UserProfile.fromDoc).toList();
+    final people = result.docs.map(UserProfile.fromDoc).toList();
+    people.shuffle();
+    return people;
   }
 
   @override

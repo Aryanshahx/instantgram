@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import '../../../core/services/net_priority.dart';
 import '../../../shared/widgets/refresh_note.dart';
@@ -112,6 +113,9 @@ class _HomeFeedState extends State<_HomeFeed> {
   Stream<List<Post>>? _stream;
   String _streamKey = '';
   int _refresh = 0;
+  final Random _suggestionRandom = Random();
+  late bool _showSuggestions = _suggestionRandom.nextBool();
+  late int _suggestionOffset = 2 + _suggestionRandom.nextInt(5);
 
   /// me + people I follow + famous people.
   List<String>? get _authors {
@@ -175,7 +179,11 @@ class _HomeFeedState extends State<_HomeFeed> {
             () => PostRepository.instance.refreshFeed(authors),
           );
     if (!mounted) return;
-    setState(() => _refresh++);
+    setState(() {
+      _refresh++;
+      _showSuggestions = _suggestionRandom.nextBool();
+      _suggestionOffset = 2 + _suggestionRandom.nextInt(5);
+    });
     if (!ok) refreshFailed(context);
   }
 
@@ -238,7 +246,6 @@ class _HomeFeedState extends State<_HomeFeed> {
               ),
             ),
           ),
-          const SliverToBoxAdapter(child: SuggestedAccounts()),
           if (stream == null)
             const SliverToBoxAdapter(
               child: LoadingView(kind: SkeletonKind.post),
@@ -296,10 +303,17 @@ class _HomeFeedState extends State<_HomeFeed> {
                     ),
                   );
                 }
+                // Suggestions are occasional and stay at the same position
+                // until refresh, so they never jump while you scroll.
+                final show = _showSuggestions && posts.length >= 2;
+                final at = show ? _suggestionOffset.clamp(1, posts.length - 1) : 0;
                 return SliverList.builder(
-                  itemCount: posts.length,
-                  itemBuilder: (context, i) {
-                    // get the next posts' photos + first video ready
+                  itemCount: posts.length + (show ? 1 : 0),
+                  itemBuilder: (context, index) {
+                    if (show && index == at) {
+                      return const SuggestedAccounts(key: ValueKey('feed-suggestions'));
+                    }
+                    final i = show && index > at ? index - 1 : index;
                     MediaPrefetch.instance.ahead(
                       posts,
                       i,

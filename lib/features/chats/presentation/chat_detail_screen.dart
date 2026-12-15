@@ -27,6 +27,7 @@ import '../../post/presentation/gif_picker.dart';
 import '../chat_theme.dart';
 import '../data/chat_repository.dart';
 import '../data/group_repository.dart';
+import 'chat_search_screen.dart';
 import 'message_widgets.dart';
 import '../data/typing_tracker.dart';
 import 'group_screens.dart';
@@ -345,8 +346,23 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
       onSelected: (v) {
         if (v == 'disappear') _chooseMode();
         if (v == 'theme') showChatThemePicker(context, _chatId);
+        if (v == 'search') {
+          Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => ChatSearchScreen(
+              chatId: _chatId,
+              me: _me,
+              clearedAt: ChatPrefs.instance.value.value.clearedAt(_chatId),
+              seenBefore: _seenBefore,
+            ),
+          ));
+        }
       },
       itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          key: const ValueKey('chat-search-btn'),
+          value: 'search',
+          child: _menuRow(Icons.search, 'Search messages', 'Find text in this chat'),
+        ),
         if (!_multi)
           PopupMenuItem<String>(
             key: const ValueKey('disappear-btn'),
