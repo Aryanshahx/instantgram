@@ -268,7 +268,7 @@ void main() {
       // no text -> nothing; no title -> app name; http picture -> ignored
       expect(NoticeData.from({'title': 'x', 'body': ' '}), isNull);
       final m = NoticeData.from({'body': 'b', 'image': 'http://x/p.jpg'})!;
-      expect(m.title, 'InstantGram');
+      expect(m.title, 'Yapyard');
       expect(m.image, '');
       // texts from the notification part win
       final o = NoticeData.from({'body': 'b'}, title: 'T', body: 'B')!;

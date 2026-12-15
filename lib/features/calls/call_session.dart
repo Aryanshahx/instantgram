@@ -75,6 +75,7 @@ class CallSession extends ChangeNotifier {
   RTCPeerConnection? _pc;
   MediaStream? _local;
   bool _remoteSet = false;
+  bool _answerApplying = false;
   final List<RTCIceCandidate> _remoteQueue = [];
   final List<RTCIceCandidate> _localQueue = [];
   bool _docReady = false;
@@ -153,7 +154,7 @@ class CallSession extends ChangeNotifier {
         CallKitParams(
           id: id,
           nameCaller: peer.name,
-          appName: 'InstantGram',
+          appName: 'Yapyard',
           handle: video ? 'Video call' : 'Voice call',
           type: video ? 1 : 0,
           extra: {'peerId': peer.uid},
@@ -256,9 +257,11 @@ class CallSession extends ChangeNotifier {
       }
     };
     pc.onTrack = (e) {
-      if (e.streams.isEmpty) return;
+      // Audio can arrive after video on another stream. Never replace the
+      // renderer with an audio-only stream, or the remote camera turns black.
+      if (_closed || e.track.kind != 'video' || e.streams.isEmpty) return;
       remoteView.srcObject = e.streams.first;
-      if (e.track.kind == 'video') hasRemoteVideo = true;
+      hasRemoteVideo = true;
       notifyListeners();
     };
     pc.onConnectionState = _onState;
@@ -299,21 +302,23 @@ class CallSession extends ChangeNotifier {
       final status = '${d['status']}';
       _status = status;
       if (status == CallStatus.accepted) _accepted = true;
-      if (outgoing && status == CallStatus.accepted && !_remoteSet) {
+      if (outgoing && status == CallStatus.accepted && !_remoteSet && !_answerApplying) {
         final a = d['answer'];
         if (a is Map) {
-          _remoteSet = true;
+          _answerApplying = true;
           _ringTimer?.cancel();
-          phase = CallPhase.connecting;
+          if (phase != CallPhase.connected) phase = CallPhase.connecting;
           notifyListeners();
           try {
             await _pc?.setRemoteDescription(
               RTCSessionDescription('${a['sdp']}', '${a['type']}'),
             );
-            for (final c in _remoteQueue) {
+            _remoteSet = true;
+            final queued = List<RTCIceCandidate>.of(_remoteQueue);
+            _remoteQueue.clear();
+            for (final c in queued) {
               await _pc?.addCandidate(c);
             }
-            _remoteQueue.clear();
           } catch (e) {
             debugPrint('answer: $e');
             hangUp(reason: 'Could not connect');
@@ -356,6 +361,7 @@ class CallSession extends ChangeNotifier {
     switch (s) {
       case RTCPeerConnectionState.RTCPeerConnectionStateConnected:
         _lostTimer?.cancel();
+        _lostTimer = null;
         if (connectedAt == null) {
           connectedAt = DateTime.now();
           FlutterCallkitIncoming.setCallConnected(id).catchError((_) {});

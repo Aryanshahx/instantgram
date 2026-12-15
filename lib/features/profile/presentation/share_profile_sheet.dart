@@ -51,11 +51,11 @@ class _ShareProfileSheetState extends State<ShareProfileSheet> {
   }
 
   Future<void> _share() => SharePlus.instance.share(
-    ShareParams(text: 'Follow @${widget.user.username} on InstantGram\n$_link'),
+    ShareParams(text: 'Follow @${widget.user.username} on Yapyard\n$_link'),
   );
 
   /// Saves the QR card as a picture in the gallery.
-  /// Download: saves the QR card as a picture in Gallery → InstantGram.
+  /// Download: saves the QR card as a picture in Gallery → Yapyard.
   /// v0.8: saved from a file (saving raw bytes failed on some phones);
   /// if the gallery still refuses, the share menu opens ("Save to…").
   Future<void> _save() async {
@@ -85,8 +85,8 @@ class _ShareProfileSheetState extends State<ShareProfileSheet> {
         final ok = await Gal.requestAccess(toAlbum: true);
         if (!ok) throw const _NoAccess();
       }
-      await Gal.putImage(file.path, album: 'InstantGram');
-      _snack('QR code saved to Gallery → InstantGram');
+      await Gal.putImage(file.path, album: 'Yapyard');
+      _snack('QR code saved to Gallery → Yapyard');
     } catch (e) {
       final why = e is _NoAccess
           ? 'no photo access'
@@ -99,7 +99,7 @@ class _ShareProfileSheetState extends State<ShareProfileSheet> {
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path, mimeType: 'image/png')],
-            text: 'Follow @${widget.user.username} on InstantGram',
+            text: 'Follow @${widget.user.username} on Yapyard',
           ),
         );
       } catch (_) {
@@ -229,7 +229,7 @@ class QrCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'InstantGram',
+            'Yapyard',
             style: TextStyle(
               fontFamily: AppTheme.logoFontFamily,
               color: Color(0xFF0C0D12),

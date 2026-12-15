@@ -154,11 +154,11 @@ export async function closeReports(sa, mid, { fetchFn = fetch, now = Date.now() 
       await addDoc(sa, `users/${u}/notifications`, {
         type: 'notice',
         fromUid: '',
-        fromUsername: 'InstantGram',
+        fromUsername: 'Yapyard',
         fromPhotoUrl: '',
         postId: '',
         postThumb: '',
-        text: 'We reviewed your report. Thank you for helping keep InstantGram safe.',
+        text: 'We reviewed your report. Thank you for helping keep Yapyard safe.',
         read: false,
         createdAt: new Date(now),
       }, fetchFn);
@@ -215,7 +215,7 @@ export async function addStrike(sa, uid, { reason = '', fetchFn = fetch, now = D
     await addDoc(sa, `users/${uid}/notifications`, {
       type: 'notice',
       fromUid: '',
-      fromUsername: 'InstantGram',
+      fromUsername: 'Yapyard',
       fromPhotoUrl: '',
       postId: '',
       postThumb: '',

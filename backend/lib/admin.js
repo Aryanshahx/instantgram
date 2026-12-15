@@ -170,7 +170,7 @@ export function noticeMessages(tokens, title, text, image = '') {
   if (image) {
     return tokens.map((token) => ({
       token,
-      data: { type: 'notice', title: str(title || 'InstantGram', 80), body: str(text, 900), image },
+      data: { type: 'notice', title: str(title || 'Yapyard', 80), body: str(text, 900), image },
       android: { priority: 'HIGH', ttl: '604800s' },
     }));
   }
@@ -184,7 +184,7 @@ export function noticeMessages(tokens, title, text, image = '') {
         channel_id: 'activity',
         icon: 'ic_stat_instantgram',
         color: '#C6FF3D',
-        title: str(title || 'InstantGram', 80),
+        title: str(title || 'Yapyard', 80),
         body: str(text, 900),
         // v0.14: big picture in the notification
         ...(image ? { image } : {}),
@@ -195,7 +195,7 @@ export function noticeMessages(tokens, title, text, image = '') {
 
 /** Checks the notice text. */
 export function checkNotice(body) {
-  const title = str(body.title || 'InstantGram', 80).trim() || 'InstantGram';
+  const title = str(body.title || 'Yapyard', 80).trim() || 'Yapyard';
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (!text) throw new HttpError(400, 'Write the message');
   if (text.length > 900) throw new HttpError(400, 'Message is too long (max 900 letters)');

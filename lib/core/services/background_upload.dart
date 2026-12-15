@@ -63,7 +63,7 @@ class BackgroundUpload {
       await FlutterForegroundTask.startService(
         serviceId: 708,
         serviceTypes: const [ForegroundServiceTypes.dataSync],
-        notificationTitle: 'InstantGram',
+        notificationTitle: 'Yapyard',
         notificationText: text,
         callback: uploadServiceCallback,
       );
@@ -81,7 +81,7 @@ class BackgroundUpload {
     _lastText = now;
     try {
       await FlutterForegroundTask.updateService(
-        notificationTitle: 'InstantGram',
+        notificationTitle: 'Yapyard',
         notificationText: text,
       );
     } catch (_) {}

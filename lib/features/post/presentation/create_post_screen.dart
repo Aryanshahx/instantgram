@@ -319,7 +319,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   static String _audienceHint(String a) => switch (a) {
     Audience.followers => 'Only people who follow you',
     Audience.onlyMe => 'Only you can see it',
-    _ => 'Anyone on InstantGram',
+    _ => 'Anyone on Yapyard',
   };
 
   Widget _previewItem(EditedMedia m, {BoxFit fit = BoxFit.contain}) {

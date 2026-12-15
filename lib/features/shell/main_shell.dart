@@ -142,7 +142,7 @@ class _MainShellState extends State<MainShell> {
         icon: const Icon(Icons.block, size: 36, color: AppColors.like),
         title: const Text('Account blocked'),
         content: const Text(
-          'This account was blocked for breaking the InstantGram rules. '
+          'This account was blocked for breaking the Yapyard rules. '
           'If you think this is a mistake, email ${AppInfo.supportEmail}.',
         ),
         actions: [
@@ -200,7 +200,7 @@ class _MainShellState extends State<MainShell> {
         icon: const Icon(Icons.hourglass_bottom_rounded, size: 36),
         title: const Text('Time for a break?'),
         content: Text(
-          "You've used InstantGram for $mins minutes today — your daily "
+          "You've used Yapyard for $mins minutes today — your daily "
           'reminder. You can change it in Settings → Manage time.',
         ),
         actions: [

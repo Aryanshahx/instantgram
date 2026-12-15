@@ -1,4 +1,4 @@
-// Hyper Intelligence (v0.18): InstantGram's safety system.
+// Hyper Intelligence (v0.18): Yapyard's safety system.
 // Checks posts, clips, moments and comments with OpenAI moderation
 // (model omni-moderation-latest, free) and decides:
 //   ok      -> nothing happens

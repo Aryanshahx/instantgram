@@ -225,7 +225,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
                     const SizedBox(height: 6),
                     const Text(
-                      'Step 2 of 2 · join InstantGram and share your moments.',
+                      'Step 2 of 2 · join Yapyard and share your moments.',
                       style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,

@@ -62,7 +62,7 @@ class _AppIconScreenState extends State<AppIconScreen> {
       builder: (d) => AlertDialog(
         title: const Text('Your own icon'),
         content: const Text(
-          'Pick a photo. InstantGram adds a new icon with your photo to '
+          'Pick a photo. Yapyard adds a new icon with your photo to '
           'your home screen.\n\nThe icon in your app list stays the same '
           '(Android does not let apps use any photo there).',
         ),
@@ -132,7 +132,7 @@ class _AppIconScreenState extends State<AppIconScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 const Text(
-                  'Pick how InstantGram looks on your home screen.',
+                  'Pick how Yapyard looks on your home screen.',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 16),

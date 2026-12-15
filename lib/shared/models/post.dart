@@ -1774,7 +1774,7 @@ class AppNotification {
   /// Written by our server: text = the number of views reached.
   static const views = 'views';
 
-  /// v0.13: message from the InstantGram team (admin website).
+  /// v0.13: message from the Yapyard team (admin website).
   static const notice = 'notice';
 
   final String id;

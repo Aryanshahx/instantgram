@@ -38,7 +38,7 @@ export function buildMessages(call, callId, action, tokens, now = Date.now(), { 
       // the same tag = the "missed" one replaces the "calling" one
       android.notification = {
         channel_id: 'calls_muted',
-        icon: 'ic_stat_instantgram', // v0.13: InstantGram logo
+        icon: 'ic_stat_instantgram', // v0.13: Yapyard logo
         color: '#C6FF3D',
         tag: `call_${callId}`,
         title: action === 'ring' ? `${what} from ${name}` : `Missed ${what.toLowerCase()}`,
@@ -90,7 +90,7 @@ export function testMessages(uid, tokens, now = Date.now()) {
     type: 'call_test',
     callId: `test${now}`,
     callerId: uid,
-    callerName: 'InstantGram test call',
+    callerName: 'Yapyard test call',
     callerPhoto: '',
     video: '0',
     sentAt: String(now),

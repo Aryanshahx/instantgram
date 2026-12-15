@@ -13,6 +13,7 @@ import '../../../shared/models/user_profile.dart';
 import '../../../shared/widgets/async_views.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/ig_logo.dart';
+import '../../../shared/widgets/suggested_accounts.dart';
 import '../../notifications/data/notification_repository.dart';
 import '../../notifications/presentation/notifications_screen.dart';
 import '../../post/data/post_repository.dart';
@@ -237,6 +238,7 @@ class _HomeFeedState extends State<_HomeFeed> {
               ),
             ),
           ),
+          const SliverToBoxAdapter(child: SuggestedAccounts()),
           if (stream == null)
             const SliverToBoxAdapter(
               child: LoadingView(kind: SkeletonKind.post),

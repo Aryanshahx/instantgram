@@ -39,7 +39,7 @@ String commentShareText(Post post, Comment c) {
   final text = c.text.isNotEmpty ? '"${c.text}"' : '(photo / GIF comment)';
   final link = post.coverUrl.isNotEmpty ? post.coverUrl : post.mediaUrl;
   return '$text\n— @${c.authorUsername}, on a $what by '
-      '@${post.authorUsername} on InstantGram\n$link';
+      '@${post.authorUsername} on Yapyard\n$link';
 }
 
 /// Most used emojis, shown above the comment box (tap = add).

@@ -16,7 +16,7 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// Talks to the InstantGram backend on Vercel.
+/// Talks to the Yapyard backend on Vercel.
 /// Every request carries the Firebase ID token so the server knows who you are.
 class ApiClient {
   ApiClient._();

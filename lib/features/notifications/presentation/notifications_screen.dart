@@ -179,14 +179,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   }
 }
 
-/// v0.13: a message from the InstantGram team (admin website).
+/// v0.13: a message from the Yapyard team (admin website).
 /// An admin notice (text + optional picture).
 void showNotice(BuildContext context, AppNotification n) {
   showDialog<void>(
     context: context,
     builder: (d) => AlertDialog(
       icon: const _NoticeBadge(),
-      title: const Text('InstantGram'),
+      title: const Text('Yapyard'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

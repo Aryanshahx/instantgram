@@ -6,7 +6,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/profile_link.dart';
 import 'open_username.dart';
 
-/// Scan someone's InstantGram QR code -> opens their profile.
+/// Scan someone's Yapyard QR code -> opens their profile.
 class QrScanScreen extends StatefulWidget {
   const QrScanScreen({super.key});
 
@@ -36,7 +36,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(content: Text('This is not an InstantGram code')),
+            const SnackBar(content: Text('This is not an Yapyard code')),
           );
       }
       return;
@@ -134,7 +134,7 @@ class _QrScanScreenState extends State<QrScanScreen> {
             child: Column(
               children: [
                 const Text(
-                  'Point the camera at an InstantGram QR code',
+                  'Point the camera at an Yapyard QR code',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontWeight: FontWeight.w600),
                 ),

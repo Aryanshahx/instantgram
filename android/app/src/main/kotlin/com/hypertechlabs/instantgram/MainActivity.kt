@@ -100,7 +100,7 @@ class MainActivity : FlutterActivity() {
                         "pinShortcut" -> result.success(
                             pinShortcut(
                                 call.argument<ByteArray>("png"),
-                                call.argument<String>("label") ?: "InstantGram"
+                                call.argument<String>("label") ?: "Yapyard"
                             )
                         )
                         else -> result.notImplemented()
@@ -136,7 +136,7 @@ class MainActivity : FlutterActivity() {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val info = ShortcutInfo.Builder(this, "custom_icon_" + System.currentTimeMillis())
-            .setShortLabel(label.take(20).ifBlank { "InstantGram" })
+            .setShortLabel(label.take(20).ifBlank { "Yapyard" })
             .setIcon(Icon.createWithAdaptiveBitmap(bmp))
             .setIntent(open)
             .build()

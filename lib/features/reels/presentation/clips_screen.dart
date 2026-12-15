@@ -1548,12 +1548,6 @@ class _ClipPlayerState extends State<ClipPlayer>
     final m = _items[i];
     // v0.0.2: link stickers on top (tap = open)
     if (!m.isVideo) return withMediaLinks(MediaPhoto(url: m.url), m);
-    final screen = MediaQuery.of(context).size;
-    final screenAspect =
-        screen.width / (screen.height <= 0 ? 1 : screen.height);
-    // fill the screen when the shape is close (9:16 on tall phones too),
-    // else show it whole
-    final close = ClipLayout.fillsScreen(m.aspectRatio, screenAspect);
     final ctrl = _ctrl;
     final live = i == _item && _ready ? ctrl : null;
     if (live == null && m.thumbUrl.isEmpty) {
@@ -1562,9 +1556,6 @@ class _ClipPlayerState extends State<ClipPlayer>
         child: i == 0 ? ClipCoverBackground(post: c) : const SizedBox.expand(),
       );
     }
-    // v0.11: "fill the screen" grows smoothly (contain -> cover) while
-    // the comments panel closes, instead of jumping at the end
-    final grow = close ? _big : 0.0;
     final aspect = live != null
         ? safeAspect(live.value.aspectRatio)
         : m.aspectRatio;
@@ -1584,13 +1575,6 @@ class _ClipPlayerState extends State<ClipPlayer>
                 );
           // v0.0.2: links grow with the video (stay on their spot)
           child = withMediaLinks(child, m, aspect: aspect);
-          final k = ClipLayout.coverScale(box.maxWidth, box.maxHeight, aspect);
-          final scale = 1 + (k - 1) * grow;
-          if (scale > 1.001) {
-            child = ClipRect(
-              child: Transform.scale(scale: scale, child: child),
-            );
-          }
           return child;
         },
       ),

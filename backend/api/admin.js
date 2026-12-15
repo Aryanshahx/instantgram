@@ -674,7 +674,7 @@ export const actions = {
     const nid = await addDoc(
       sa,
       `users/${uid}/notifications`,
-      { type: 'notice', fromUid: '', fromUsername: 'InstantGram', fromPhotoUrl: '', postId: '', postThumb: image, text: title === 'InstantGram' ? text : `${title}: ${text}`, read: false, createdAt: new Date(now) },
+      { type: 'notice', fromUid: '', fromUsername: 'Yapyard', fromPhotoUrl: '', postId: '', postThumb: image, text: title === 'Yapyard' ? text : `${title}: ${text}`, read: false, createdAt: new Date(now) },
       fetchFn,
     );
     const ok = await send(await tokensOf(sa, uid, fetchFn));

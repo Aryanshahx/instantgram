@@ -17,8 +17,8 @@ abstract final class CallRinger {
   }) {
     return CallKitParams(
       id: id,
-      nameCaller: name.isEmpty ? 'InstantGram user' : name,
-      appName: 'InstantGram',
+      nameCaller: name.isEmpty ? 'Yapyard user' : name,
+      appName: 'Yapyard',
       avatar: photo.startsWith('http') ? photo : null,
       handle: video ? 'Video call' : 'Voice call',
       type: video ? 1 : 0,

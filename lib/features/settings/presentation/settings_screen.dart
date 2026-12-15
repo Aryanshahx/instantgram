@@ -101,7 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onTap: (c) => _push(c, const SavedScreen()),
       ),
       _Item(
-        section: 'How you use InstantGram',
+        section: 'How you use Yapyard',
         icon: Icons.history,
         title: 'History',
         subtitle: 'Posts and clips you watched',
@@ -109,7 +109,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onTap: (c) => _push(c, const HistoryScreen()),
       ),
       _Item(
-        section: 'How you use InstantGram',
+        section: 'How you use Yapyard',
         icon: Icons.hourglass_bottom_rounded,
         title: 'Manage time',
         subtitle: 'Daily time and reminder',
@@ -335,7 +335,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             padding: EdgeInsets.only(top: 24),
             child: Center(
               child: Text(
-                'InstantGram ${AppInfo.version} · ${AppInfo.company}',
+                'Yapyard ${AppInfo.version} · ${AppInfo.company}',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
             ),
@@ -429,9 +429,9 @@ Future<void> requestAccountDeletion(BuildContext context, UserProfile p) async {
   await openEmail(
     context,
     to: AppInfo.supportEmail,
-    subject: 'Delete my InstantGram account (@${p.username})',
+    subject: 'Delete my Yapyard account (@${p.username})',
     body: [
-      'Hello InstantGram team,',
+      'Hello Yapyard team,',
       '',
       'Please delete my account and all my data.',
       '',

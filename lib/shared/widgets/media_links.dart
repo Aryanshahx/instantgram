@@ -176,7 +176,7 @@ Future<void> openMediaLink(
             ),
             const SizedBox(height: 4),
             const Text(
-              'This link goes outside InstantGram.',
+              'This link goes outside Yapyard.',
               style: TextStyle(color: AppColors.textHint, fontSize: 12),
             ),
             const SizedBox(height: 14),

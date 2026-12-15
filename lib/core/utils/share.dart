@@ -23,7 +23,7 @@ Future<void> shareToOtherApps(Post post) async {
   final res = await SharePlus.instance.share(
     ShareParams(
       text:
-          'Check out this $what by @${post.authorUsername} on InstantGram\n'
+          'Check out this $what by @${post.authorUsername} on Yapyard\n'
           '$caption${postLink(post)}',
     ),
   );

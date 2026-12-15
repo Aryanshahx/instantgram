@@ -260,7 +260,7 @@ class AccessibilityScreen extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
                 child: Text(
-                  'This is how text looks in InstantGram.',
+                  'This is how text looks in Yapyard.',
                   style: TextStyle(fontSize: 15 * s.textScale.value / 1),
                   textScaler: TextScaler.noScaling,
                 ),
@@ -456,7 +456,7 @@ class AboutScreen extends StatelessWidget {
               onTap: () => openEmail(
                 context,
                 to: AppInfo.supportEmail,
-                subject: 'InstantGram help (v${AppInfo.version})',
+                subject: 'Yapyard help (v${AppInfo.version})',
               ),
             ),
             ValueListenableBuilder<List<String>>(
@@ -480,7 +480,7 @@ class AboutScreen extends StatelessWidget {
               title: 'Open-source licenses',
               onTap: () => showLicensePage(
                 context: context,
-                applicationName: 'InstantGram',
+                applicationName: 'Yapyard',
                 applicationVersion: AppInfo.version,
                 applicationLegalese: '© ${AppInfo.company}',
               ),
@@ -569,7 +569,7 @@ class ErrorLogScreen extends StatelessWidget {
                                   context,
                                   to: AppInfo.supportEmail,
                                   subject:
-                                      'InstantGram error log (v${AppInfo.version})',
+                                      'Yapyard error log (v${AppInfo.version})',
                                   body: text.length > 6000
                                       ? text.substring(0, 6000)
                                       : text,
@@ -641,7 +641,7 @@ const List<(String, String)> kPrivacyPolicy = [
   ),
   (
     'How we use it',
-    'To run InstantGram: show your profile and posts, deliver messages, '
+    'To run Yapyard: show your profile and posts, deliver messages, '
         'send notifications, keep accounts safe and check that users are at '
         'least 13 years old. We do not sell your data.',
   ),
@@ -653,7 +653,7 @@ const List<(String, String)> kPrivacyPolicy = [
   ),
   (
     'Who can see your content',
-    'Public accounts: anyone on InstantGram. Private accounts: only approved '
+    'Public accounts: anyone on Yapyard. Private accounts: only approved '
         'followers. Each post can also be set to Everyone, Followers or Only '
         'me. Moments disappear after 24 hours. Your date of birth is never '
         'shown to others.',
@@ -670,13 +670,13 @@ const List<(String, String)> kPrivacyPolicy = [
 
 const List<(String, String)> kTerms = [
   (
-    'Using InstantGram',
+    'Using Yapyard',
     'You must be at least 13 years old. Keep your login details safe — you '
         'are responsible for activity on your account.',
   ),
   (
     'Your content',
-    'You own what you post. By posting, you allow InstantGram to store and '
+    'You own what you post. By posting, you allow Yapyard to store and '
         'show it to the audience you choose. Only post content you have the '
         'right to share.',
   ),
@@ -693,7 +693,7 @@ const List<(String, String)> kTerms = [
   ),
   (
     'The service',
-    'InstantGram is provided "as is". Features may change, and the service '
+    'Yapyard is provided "as is". Features may change, and the service '
         'may sometimes be unavailable. We are not responsible for content '
         'posted by users.',
   ),

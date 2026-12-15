@@ -166,7 +166,7 @@ class NoticeData {
     return NoticeData(
       // a different id for every notice (they don't replace each other)
       id: DateTime.now().millisecondsSinceEpoch.remainder(1 << 30),
-      title: t.isEmpty ? 'InstantGram' : t,
+      title: t.isEmpty ? 'Yapyard' : t,
       body: b,
       image: img.startsWith('https://') ? img : '',
     );

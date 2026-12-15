@@ -71,7 +71,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                     ? 'Only people you approve can see your posts, clips and '
                           'moments, and who you follow. Your current followers '
                           'stay.'
-                    : 'Anyone on InstantGram can see your posts, clips and '
+                    : 'Anyone on Yapyard can see your posts, clips and '
                           'moments, and can follow you without asking.',
                 style: const TextStyle(
                   fontSize: 13,

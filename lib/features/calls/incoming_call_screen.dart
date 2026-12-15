@@ -70,7 +70,7 @@ class _IncomingCallScreenState extends State<IncomingCallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final name = widget.peer.name.isEmpty ? 'InstantGram user' : widget.peer.name;
+    final name = widget.peer.name.isEmpty ? 'Yapyard user' : widget.peer.name;
     return Scaffold(
       backgroundColor: const Color(0xFF0F1115),
       body: SafeArea(

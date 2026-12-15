@@ -1,4 +1,4 @@
-// Music (InstantGram 0.0.1 music update)
+// Music (Yapyard 0.0.1 music update)
 // - Library: songs the admin uploads (free, legal tracks). music/{id}
 //   source 'library'. The app lists them in the editor's music sheet.
 // - AI songs: Google Lyria (paid: $0.04 per 30 s clip, $0.08 per full
@@ -244,7 +244,7 @@ export async function callOpenRouter({ prompt, full, instrumental }, { key = env
         'Content-Type': 'application/json',
         Authorization: `Bearer ${key}`,
         'HTTP-Referer': 'https://instantgram-backend.vercel.app',
-        'X-Title': 'InstantGram',
+        'X-Title': 'Yapyard',
       },
       body: JSON.stringify(body),
       signal: ac.signal,

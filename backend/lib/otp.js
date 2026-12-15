@@ -77,15 +77,15 @@ async function gmailSend(mail) {
     service: 'gmail',
     auth: { user: env('GMAIL_USER'), pass: env('GMAIL_APP_PASSWORD') },
   });
-  await transport.sendMail({ from: `InstantGram <${env('GMAIL_USER')}>`, ...mail });
+  await transport.sendMail({ from: `Yapyard <${env('GMAIL_USER')}>`, ...mail });
 }
 
 export function mailFor(code) {
   return {
-    subject: `${code} is your InstantGram code`,
-    text: `Your InstantGram code is ${code}\n\nIt works for 10 minutes. If you didn't try to make an account, ignore this email.`,
+    subject: `${code} is your Yapyard code`,
+    text: `Your Yapyard code is ${code}\n\nIt works for 10 minutes. If you didn't try to make an account, ignore this email.`,
     html: `<div style="font-family:system-ui,Roboto,Arial,sans-serif;max-width:420px;margin:auto;padding:24px;background:#0C0D12;color:#F3F4F8;border-radius:16px">
-<div style="font-size:22px;font-weight:800;color:#D2FF40">InstantGram</div>
+<div style="font-size:22px;font-weight:800;color:#D2FF40">Yapyard</div>
 <p style="color:#9A9DA6">Your code to make your account:</p>
 <div style="font-size:34px;font-weight:800;letter-spacing:8px;margin:12px 0">${code}</div>
 <p style="color:#9A9DA6;font-size:13px">It works for 10 minutes. If you didn't try to make an account, ignore this email.</p>

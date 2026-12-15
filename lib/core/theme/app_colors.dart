@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// InstantGram colour palette (picked from the UI designs).
+/// Yapyard colour palette (picked from the UI designs).
 class AppColors {
   AppColors._();
 

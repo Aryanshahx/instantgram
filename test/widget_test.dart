@@ -7,7 +7,7 @@ void main() {
     await tester.pumpWidget(const InstantGramApp(home: LoginScreen()));
     await tester.pump();
 
-    expect(find.text('InstantGram'), findsOneWidget);
+    expect(find.text('Yapyard'), findsOneWidget);
     expect(find.text('Log in'), findsOneWidget);
     expect(find.text('Create an account'), findsOneWidget);
     expect(find.text('Forgot password?'), findsOneWidget);

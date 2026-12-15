@@ -81,7 +81,7 @@ class ReportEmail {
   final String body;
 }
 
-/// Reports are sent by email to the InstantGram team.
+/// Reports are sent by email to the Yapyard team.
 class ReportRepository {
   ReportRepository._();
   static final ReportRepository instance = ReportRepository._();

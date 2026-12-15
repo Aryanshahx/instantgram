@@ -24,7 +24,7 @@ Future<bool> hiTextOk(BuildContext context, List<String> texts) async {
         ),
         content: Text(
           'Please remove "${BadWords.mask(w)}". '
-          'It breaks the InstantGram community rules.',
+          'It breaks the Yapyard community rules.',
         ),
         actions: [
           TextButton(

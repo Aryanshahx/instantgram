@@ -5,7 +5,7 @@ import '../../../core/services/hyper_intelligence.dart';
 import '../../../core/theme/app_colors.dart';
 import 'settings_widgets.dart';
 
-/// v0.18: Settings -> Hyper Intelligence (InstantGram's safety system).
+/// v0.18: Settings -> Hyper Intelligence (Yapyard's safety system).
 class HyperIntelligenceScreen extends StatelessWidget {
   const HyperIntelligenceScreen({super.key});
 
@@ -26,7 +26,7 @@ class HyperIntelligenceScreen extends StatelessWidget {
                 SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    'Hyper Intelligence keeps InstantGram safe. It checks new '
+                    'Hyper Intelligence keeps Yapyard safe. It checks new '
                     'posts, clips, moments and comments, blurs sensitive '
                     'content and stops strong abuse. Your chats are never '
                     'checked.\nVersion ${AppInfo.hiVersion}',

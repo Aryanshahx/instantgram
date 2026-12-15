@@ -4,7 +4,7 @@ import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_theme.dart';
 
-/// The "InstantGram" script logo.
+/// The "Yapyard" script logo.
 class IgLogo extends StatelessWidget {
   const IgLogo({super.key, this.size = 34});
 

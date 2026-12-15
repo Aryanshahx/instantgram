@@ -171,7 +171,7 @@ class _PermissionGateState extends State<PermissionGate> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'InstantGram needs these so messages and calls reach you, '
+              'Yapyard needs these so messages and calls reach you, '
               'even when your phone is locked.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textSecondary, height: 1.4),
@@ -194,7 +194,7 @@ class _PermissionGateState extends State<PermissionGate> {
               title: 'Calls on the lock screen',
               text:
                   'Calls ring full screen when the phone is locked. '
-                  'Turn on "InstantGram" on the next page.',
+                  'Turn on "Yapyard" on the next page.',
               ask:
                   PermissionGate.debugAskLockScreen ??
                   Calls.instance.fixFullScreen,

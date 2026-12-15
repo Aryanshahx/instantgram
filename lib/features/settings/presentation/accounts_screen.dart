@@ -296,7 +296,7 @@ Future<void> switchToAccount(BuildContext context, SavedAccount a) async {
   }
   if (!context.mounted) return;
   final messenger = ScaffoldMessenger.maybeOf(context);
-  final done = showSwitching(context, a.username);
+  final done = showSwitching(context, a.username, photoUrl: a.photoUrl);
   await signOutEverything();
   try {
     await AuthService.instance.signIn(identifier: a.email, password: pw);
@@ -320,7 +320,7 @@ Future<void> _prefetchSaved(List<SavedAccount> list, String me) async {
 
 /// Full screen "Switching to @name…" while the account changes (closes
 /// the open screens). Call the returned function when done.
-VoidCallback showSwitching(BuildContext context, String username) {
+VoidCallback showSwitching(BuildContext context, String username, {String photoUrl = ''}) {
   final nav = Navigator.of(context, rootNavigator: true);
   nav.popUntil((r) => r.isFirst);
   final route = PageRouteBuilder<void>(
@@ -338,7 +338,7 @@ VoidCallback showSwitching(BuildContext context, String username) {
             key: const ValueKey('switching'),
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Shimmer(child: SkeletonBox(height: 64, circle: true)),
+              Avatar(url: photoUrl, name: username, size: 64),
               const SizedBox(height: 16),
               Text(
                 username.isEmpty
@@ -518,16 +518,17 @@ Future<bool> switchFamilyAccount(
   final messenger = ScaffoldMessenger.maybeOf(context);
   final fam = AccountFamily.instance;
   var name = '';
+  var photoUrl = '';
   for (final a in fam.accounts.value) {
-    if (a.uid == uid) name = a.username;
+    if (a.uid == uid) { name = a.username; photoUrl = a.photoUrl; }
   }
   if (name.isEmpty) {
     for (final a in SavedAccounts.instance.accounts.value) {
-      if (a.uid == uid) name = a.username;
+      if (a.uid == uid) { name = a.username; photoUrl = a.photoUrl; }
     }
   }
   // shown at once (the token is usually already here: see prefetch)
-  final done = showSwitching(context, name);
+  final done = showSwitching(context, name, photoUrl: photoUrl);
   final String token;
   try {
     token = await fam.tokenFor(uid);

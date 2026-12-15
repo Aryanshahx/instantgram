@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0a0a0a">
-<title>InstantGram Admin</title>
+<title>Yapyard Admin</title>
 <style>
   /* v0.0.1: dark + minimal. Wide screens: sidebar + tables. Phones: bottom tabs. */
   :root {
@@ -395,7 +395,7 @@
           <div class="small muted" id="noticeUserInfo" style="margin-top:6px"></div>
         </div>
         <label for="noticeTitle">Title</label>
-        <input id="noticeTitle" value="InstantGram" maxlength="80">
+        <input id="noticeTitle" value="Yapyard" maxlength="80">
         <label for="noticeText">Message</label>
         <textarea id="noticeText" rows="5" maxlength="900" placeholder="Write your message"></textarea>
         <label for="noticeImg">Picture (optional, shown big in the notification)</label>
@@ -1008,22 +1008,22 @@
 
   // ---------------- v0.14: email templates + delete account ----------------
   const MAILS = {
-    verify: ['You are verified on InstantGram ✔', 'Good news! Your account now has the blue verified badge. People can see that your account is real.'],
-    unverify: ['Your InstantGram verified badge was removed', 'Your account no longer has the verified badge.'],
-    block: ['Your InstantGram account is blocked', 'Your account was blocked because it broke the InstantGram community rules. You can not log in now.'],
-    unblock: ['Your InstantGram account is active again', 'Your account is not blocked any more. You can log in again.'],
-    delete: ['Your InstantGram account was deleted', 'Your account and everything you shared (posts, clips, moments) were deleted because it broke the InstantGram community rules.'],
-    plain: ['InstantGram', ''],
+    verify: ['You are verified on Yapyard ✔', 'Good news! Your account now has the blue verified badge. People can see that your account is real.'],
+    unverify: ['Your Yapyard verified badge was removed', 'Your account no longer has the verified badge.'],
+    block: ['Your Yapyard account is blocked', 'Your account was blocked because it broke the Yapyard community rules. You can not log in now.'],
+    unblock: ['Your Yapyard account is active again', 'Your account is not blocked any more. You can log in again.'],
+    delete: ['Your Yapyard account was deleted', 'Your account and everything you shared (posts, clips, moments) were deleted because it broke the Yapyard community rules.'],
+    plain: ['Yapyard', ''],
     // v0.18: Hyper Intelligence decisions
-    hiDelete: ['We removed something you shared on InstantGram', 'Hyper Intelligence and our team removed one of your posts / clips / moments / comments because it broke the InstantGram community rules.'],
-    hiStrike: ['Warning: you got a strike on InstantGram', 'Something you shared broke the InstantGram community rules, and your account got a strike. With 2 strikes you can not post for 7 days. With 3 strikes the account can be blocked.'],
-    strike2: ['You can not post on InstantGram for 7 days', 'Your account got a second strike for breaking the InstantGram community rules. You can not share new posts, clips or moments for 7 days. One more strike and the account can be blocked.'],
+    hiDelete: ['We removed something you shared on Yapyard', 'Hyper Intelligence and our team removed one of your posts / clips / moments / comments because it broke the Yapyard community rules.'],
+    hiStrike: ['Warning: you got a strike on Yapyard', 'Something you shared broke the Yapyard community rules, and your account got a strike. With 2 strikes you can not post for 7 days. With 3 strikes the account can be blocked.'],
+    strike2: ['You can not post on Yapyard for 7 days', 'Your account got a second strike for breaking the Yapyard community rules. You can not share new posts, clips or moments for 7 days. One more strike and the account can be blocked.'],
   };
   const openMail = (url) => (typeof window.igOpenMail === 'function' ? window.igOpenMail(url) : (window.location.href = url));
   function mail(u, kind) {
     if (!u.email) { toast('This user has no email address'); return; }
     const [subject, text] = MAILS[kind] || MAILS.plain;
-    const body = `Hi @${u.username || 'there'},\n\n${text}${text ? '\n\nIf you think this is a mistake, just reply to this email.' : ''}\n\nThe InstantGram team\ntechlabs.hyper@gmail.com`;
+    const body = `Hi @${u.username || 'there'},\n\n${text}${text ? '\n\nIf you think this is a mistake, just reply to this email.' : ''}\n\nThe Yapyard team\ntechlabs.hyper@gmail.com`;
     openMail(`mailto:${encodeURIComponent(u.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
   }
   async function deleteAccount(u) {
@@ -1154,7 +1154,7 @@
 
   $('noticeSend').addEventListener('click', async () => {
     const all = document.querySelector('input[name=to]:checked').value === 'all';
-    const title = $('noticeTitle').value.trim() || 'InstantGram';
+    const title = $('noticeTitle').value.trim() || 'Yapyard';
     const text = $('noticeText').value.trim();
     if (!text) return toast('Write the message');
     if (!all && !noticeUid) return toast('Pick a user first');

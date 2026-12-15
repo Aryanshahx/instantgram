@@ -10,7 +10,7 @@ import '../../shared/models/post.dart';
 import 'api_client.dart';
 import 'content_filter.dart';
 
-/// v0.18: **Hyper Intelligence**, InstantGram's safety system.
+/// v0.18: **Hyper Intelligence**, Yapyard's safety system.
 ///
 ///  * every new post, clip, moment and comment is checked by the server
 ///    (OpenAI moderation) right after it is shared

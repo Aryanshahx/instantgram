@@ -61,7 +61,7 @@ abstract final class AppIcons {
     try {
       return await _ch.invokeMethod<bool>('pinShortcut', {
             'png': png,
-            'label': 'InstantGram',
+            'label': 'Yapyard',
           }) ??
           false;
     } catch (e) {
