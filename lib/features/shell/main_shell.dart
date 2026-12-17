@@ -223,6 +223,19 @@ class _MainShellState extends State<MainShell> {
     setState(() => _index = i);
   }
 
+  Widget stackForPages(List<Widget> pages) => IndexedStack(
+    index: _index,
+    children: [
+      for (var i = 0; i < pages.length; i++)
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: i == 0 || i == 3 ? 720 : 960),
+            child: SizedBox.expand(child: pages[i]),
+          ),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
@@ -238,16 +251,90 @@ class _MainShellState extends State<MainShell> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => _index = 0);
       },
-      child: Scaffold(
-        extendBody: true,
-        body: IndexedStack(index: _index, children: pages),
-        bottomNavigationBar: FloatingNavBar(
-          items: _items,
-          currentIndex: _index,
-          onTap: _onTap,
-          onCreate: () => showCreateSheet(context),
-        ),
+      child: AdaptiveNavigationShell(
+        items: _items,
+        currentIndex: _index,
+        onTap: _onTap,
+        onCreate: () => showCreateSheet(context),
+        child: stackForPages(pages),
       ),
     );
   }
+}
+
+/// Keeps the phone bar while allowing wider screens to use a navigation rail.
+class AdaptiveNavigationShell extends StatelessWidget {
+  const AdaptiveNavigationShell({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+    required this.onCreate,
+    required this.child,
+  });
+
+  final List<NavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final VoidCallback onCreate;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 600 &&
+          MediaQuery.sizeOf(context).shortestSide >= 600;
+      if (!wide) {
+        return Scaffold(
+          extendBody: true,
+          body: child,
+          bottomNavigationBar: FloatingNavBar(
+            items: items,
+            currentIndex: currentIndex,
+            onTap: onTap,
+            onCreate: onCreate,
+          ),
+        );
+      }
+      final expandedRail = constraints.maxWidth >= 1150;
+      return Scaffold(
+        body: SafeArea(
+          child: Row(
+            children: [
+              NavigationRail(
+                selectedIndex: currentIndex,
+                onDestinationSelected: onTap,
+                extended: expandedRail,
+                labelType: expandedRail
+                    ? NavigationRailLabelType.none
+                    : NavigationRailLabelType.all,
+                leading: IconButton(
+                  tooltip: 'Create',
+                  onPressed: onCreate,
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+                destinations: [
+                  for (final item in items)
+                    NavigationRailDestination(
+                      icon: Icon(item.icon),
+                      selectedIcon: Icon(item.activeIcon),
+                      label: Text(item.label),
+                    ),
+                ],
+              ),
+              const VerticalDivider(width: 1),
+              Expanded(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 960),
+                    child: child,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
 }

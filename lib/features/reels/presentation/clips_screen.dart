@@ -266,7 +266,10 @@ class _ClipsScreenState extends State<ClipsScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.black,
-        body: Stack(
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Stack(
           children: [
             Positioned.fill(
               // the video goes down behind the name / caption and the
@@ -373,6 +376,8 @@ class _ClipsScreenState extends State<ClipsScreen> {
               ),
             ),
           ],
+            ),
+          ),
         ),
       ),
     );

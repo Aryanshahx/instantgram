@@ -239,13 +239,13 @@ void main() {
     test('column width for each screen', () {
       expect(tabletFrameWidth(const Size(411, 891)), isNull); // phone
       expect(tabletFrameWidth(const Size(800, 1280)), isNull); // tablet up
-      expect(tabletFrameWidth(const Size(1280, 800)), 640); // tablet side
-      expect(tabletFrameWidth(const Size(1024, 1366)), 820); // big tablet
-      expect(tabletFrameWidth(const Size(2560, 1600)), 720);
+      expect(tabletFrameWidth(const Size(1280, 800)), isNull); // tablet side
+      expect(tabletFrameWidth(const Size(1024, 1366)), isNull); // big tablet
+      expect(tabletFrameWidth(const Size(2560, 1600)), isNull);
       expect(tabletFrameWidth(const Size(891, 411)), 420); // phone side
     });
 
-    testWidgets('the app sits in a centered column, sheets too', (t) async {
+    testWidgets('tablet uses full width and sheets stay onscreen', (t) async {
       t.view.physicalSize = const Size(1280, 800);
       t.view.devicePixelRatio = 1;
       addTearDown(t.view.reset);
@@ -273,15 +273,15 @@ void main() {
           ),
         ),
       );
-      expect(find.byKey(const ValueKey('tablet-frame')), findsOneWidget);
-      expect(seen, const Size(640, 800));
-      expect(t.getSize(find.byType(Scaffold)).width, 640);
-      expect(t.getTopLeft(find.byType(Scaffold)).dx, 320);
+      expect(find.byKey(const ValueKey('tablet-frame')), findsNothing);
+      expect(seen, const Size(1280, 800));
+      expect(t.getSize(find.byType(Scaffold)).width, 1280);
+      expect(t.getTopLeft(find.byType(Scaffold)).dx, 0);
       await t.tap(find.text('open'));
       await t.pumpAndSettle();
       final r = t.getRect(find.byKey(const ValueKey('sheet')));
-      expect(r.left, greaterThanOrEqualTo(320));
-      expect(r.right, lessThanOrEqualTo(960));
+      expect(r.left, greaterThanOrEqualTo(0));
+      expect(r.right, lessThanOrEqualTo(1280));
     });
 
     testWidgets('phone: no frame', (t) async {

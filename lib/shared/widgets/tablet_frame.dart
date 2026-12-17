@@ -8,6 +8,9 @@ import '../../core/theme/app_colors.dart';
 double? tabletFrameWidth(Size screen) {
   final w = screen.width, h = screen.height;
   if (w < 600) return null; // phone upright
+  // Tablets need the full viewport for adaptive navigation. Keep the old
+  // compact frame for landscape phones, whose shortest side is below 600dp.
+  if (screen.shortestSide >= 600) return null;
   double target;
   if (w > h * 0.85) {
     // landscape / wide: a tall column, like a phone in the middle
