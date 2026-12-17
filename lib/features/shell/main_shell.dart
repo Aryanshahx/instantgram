@@ -236,7 +236,7 @@ class _MainShellState extends State<MainShell> {
       for (var i = 0; i < pages.length; i++)
         Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: i == 0 || i == 3 ? 720 : 960),
+            constraints: BoxConstraints(maxWidth: i == 0 ? 720 : i == 3 ? 1200 : 960),
             child: SizedBox.expand(child: pages[i]),
           ),
         ),
@@ -251,7 +251,7 @@ class _MainShellState extends State<MainShell> {
       _index == _clipsIndex
           ? ClipsScreen(embedded: true, onClose: () => setState(() => _index = 0))
           : const SizedBox.shrink(), // dispose the player when leaving Clips
-      const ChatsScreen(),
+      ChatsScreen(active: _index == 3),
       ProfileScreen(uid: widget.uid),
     ];
 
@@ -271,7 +271,7 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-/// Keeps the phone bar while allowing wider screens to use a navigation rail.
+/// Uses the same floating navigation on phones and tablets.
 class AdaptiveNavigationShell extends StatelessWidget {
   const AdaptiveNavigationShell({
     super.key,
@@ -289,41 +289,21 @@ class AdaptiveNavigationShell extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final wide = constraints.maxWidth >= 600 &&
-          MediaQuery.sizeOf(context).shortestSide >= 600;
-      if (!wide) {
-        return Scaffold(
-          extendBody: true,
-          body: child,
-          bottomNavigationBar: FloatingNavBar(
-            items: items,
-            currentIndex: currentIndex,
-            onTap: onTap,
-            onCreate: onCreate,
-          ),
-        );
-      }
-      return Scaffold(
-        body: SafeArea(
-          child: Row(
-            children: [
-              TabletNavRail(items: items, currentIndex: currentIndex,
-                onTap: onTap, onCreate: onCreate),
-              const VerticalDivider(width: 1),
-              Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 960),
-                    child: child,
-                  ),
-                ),
-              ),
-            ],
-          ),
+  Widget build(BuildContext context) {
+    final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+    return Scaffold(
+      // Keep the phone's overlay behavior; give tablet content its own space
+      // so the same floating bar never covers video controls or the composer.
+      extendBody: !tablet,
+      body: child,
+      bottomNavigationBar: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: tablet ? 720 : double.infinity),
+          child: FloatingNavBar(items: items, currentIndex: currentIndex,
+            onTap: onTap, onCreate: onCreate),
         ),
-      );
-    },
-  );
+      ),
+    );
+  }
 }

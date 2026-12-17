@@ -1,3 +1,4 @@
+import 'auth_tablet_frame.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -121,7 +122,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
     return Scaffold(
       key: const ValueKey('otp-screen'),
       body: GlowBackground(
-        child: SafeArea(
+        child: AuthTabletFrame(child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Column(
@@ -257,7 +258,7 @@ class _EmailCodeScreenState extends State<EmailCodeScreen> {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }

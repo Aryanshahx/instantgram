@@ -1,3 +1,4 @@
+import 'auth_tablet_frame.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/countries.dart';
@@ -192,7 +193,7 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GlowBackground(
-        child: SafeArea(
+        child: AuthTabletFrame(child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 28),
             child: Form(
@@ -371,7 +372,7 @@ class _SignupScreenState extends State<SignupScreen> {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

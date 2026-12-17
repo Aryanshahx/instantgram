@@ -32,7 +32,10 @@ void openChat(BuildContext context, UserProfile other) {
 }
 
 class ChatsScreen extends StatefulWidget {
-  const ChatsScreen({super.key, this.chats, this.myUid, this.previewMessages});
+  const ChatsScreen({super.key, this.chats, this.myUid, this.previewMessages, this.active = true, this.debugDetailBuilder});
+
+  final bool active;
+  final Widget Function(BuildContext, UserProfile, VoidCallback)? debugDetailBuilder;
 
   /// Tests.
   final Stream<List<Chat>>? chats;
@@ -50,6 +53,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
       widget.chats ?? ChatRepository.instance.myChats();
   Timer? _debounce;
   String _query = '';
+  UserProfile? _selected;
   List<UserProfile> _people = const [];
   Timer? _typingTick;
 
@@ -239,7 +243,13 @@ class _ChatsScreenState extends State<ChatsScreen> {
   @override
   Widget build(BuildContext context) {
     final me = widget.myUid ?? UserRepository.instance.myUid;
-    return SafeArea(
+    return LayoutBuilder(builder: (context, box) {
+      final split = MediaQuery.sizeOf(context).shortestSide >= 600 && box.maxWidth >= 850;
+      void select(UserProfile user) {
+        if (split) { setState(() => _selected = user); } else { openChat(context, user); }
+      }
+      return Row(children: [
+        SizedBox(width: split ? 360 : box.maxWidth, child: SafeArea(
       bottom: false,
       child: ValueListenableBuilder<ChatPrefsData>(
         valueListenable: ChatPrefs.instance.value,
@@ -315,17 +325,15 @@ class _ChatsScreenState extends State<ChatsScreen> {
                         onLongPress: () => _menu(c, me),
                         onTap: () {
                           if (c.isMulti) {
-                            openGroupChat(
-                              context,
-                              c.id,
-                              name: c.name,
-                              photoUrl: c.photoUrl,
-                            );
+                            if (split) {
+                              select(UserProfile(uid: c.id, name: '', username: c.name, photoUrl: c.photoUrl));
+                            } else {
+                              openGroupChat(context, c.id, name: c.name, photoUrl: c.photoUrl);
+                            }
                             return;
                           }
                           final other = c.otherUid(me);
-                          openChat(
-                            context,
+                          select(
                             UserProfile(
                               uid: other,
                               name: '',
@@ -350,7 +358,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     for (final u in _people)
                       UserTile(
                         user: u,
-                        onTap: () => openChat(context, u),
+                        onTap: () => select(u),
                         trailing: const Icon(
                           Icons.send_rounded,
                           size: 20,
@@ -372,7 +380,21 @@ class _ChatsScreenState extends State<ChatsScreen> {
           },
         ),
       ),
-    );
+    )),
+        if (split) ...[
+          const VerticalDivider(width: 1),
+          Expanded(child: !widget.active || _selected == null
+            ? const Center(child: Text('Choose a conversation', style: TextStyle(color: AppColors.textSecondary)))
+            : widget.debugDetailBuilder?.call(context, _selected!, () => setState(() => _selected = null)) ??
+              ChatDetailScreen(
+                key: ValueKey('tablet-chat-${_selected!.uid}'),
+                other: _selected!,
+                embedded: true,
+                onClose: () => setState(() => _selected = null),
+              )),
+        ],
+      ]);
+    });
   }
 }
 

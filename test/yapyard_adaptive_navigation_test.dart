@@ -16,7 +16,7 @@ void main() {
     expect(exploreColumnCount(620), 3);
     expect(exploreColumnCount(900), 4);
   });
-  testWidgets('phone keeps bottom bar, wide screens show rail', (tester) async {
+  testWidgets('phones and tablets both use the phone navigation bar', (tester) async {
     var selected = -1;
     var creates = 0;
     Widget screen() => MaterialApp(
@@ -36,19 +36,19 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
     tester.view.physicalSize = const Size(800, 1280);
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
     tester.view.physicalSize = const Size(1000, 800);
     await tester.pumpAndSettle();
-    expect(find.byType(FloatingNavBar), findsNothing);
-    expect(find.byType(NavigationRail), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
     await tester.tap(find.byIcon(Icons.chat_outlined).first);
     expect(selected, 2);
-    await tester.tap(find.byTooltip('Create'));
+    await tester.tap(find.bySemanticsLabel('Create'));
     expect(creates, 1);
     tester.view.physicalSize = const Size(1280, 800);
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).extended, isFalse);
-    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).labelType, NavigationRailLabelType.none);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
+    expect(find.byType(NavigationRail), findsNothing);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
   });

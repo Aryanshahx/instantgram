@@ -49,9 +49,13 @@ class ChatDetailScreen extends StatefulWidget {
     this.chat,
     this.myUid,
     this.presence,
+    this.embedded = false,
+    this.onClose,
   });
 
   final UserProfile other;
+  final bool embedded;
+  final VoidCallback? onClose;
 
   /// Tests: "Active" status of [other].
   final Stream<PresenceState?>? presence;
@@ -1127,6 +1131,8 @@ class _ChatDetailScreenState extends State<ChatDetailScreen> {
     final o = widget.other;
     return Scaffold(
       appBar: AppBar(
+        automaticallyImplyLeading: !widget.embedded,
+        leading: widget.embedded ? IconButton(tooltip: 'Close chat', onPressed: widget.onClose, icon: const Icon(Icons.close)) : null,
         titleSpacing: 0,
         title: _multi ? _groupTitle() : GestureDetector(
           onTap: () => openProfile(context, o.uid),

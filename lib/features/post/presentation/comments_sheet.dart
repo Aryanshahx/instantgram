@@ -74,7 +74,12 @@ Future<void> showComments(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Close comments',
-      barrierColor: Colors.black54,
+      barrierColor: Colors.black26,
+      transitionBuilder: (context, animation, secondaryAnimation, child) => SlideTransition(
+        position: Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
       transitionDuration: const Duration(milliseconds: 180),
       pageBuilder: (dialogContext, _, _) => Align(
         alignment: Alignment.centerRight,
@@ -85,6 +90,8 @@ Future<void> showComments(
             width: 420,
             child: Material(
               color: AppColors.surface,
+              clipBehavior: Clip.antiAlias,
+              borderRadius: const BorderRadius.horizontal(left: Radius.circular(20)),
               child: CommentsSheet(
                 post: post,
                 initialCommentId: initialCommentId,

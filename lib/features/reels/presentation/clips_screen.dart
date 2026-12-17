@@ -34,6 +34,7 @@ import '../../../shared/widgets/seek_bar.dart';
 import '../../../shared/widgets/video_extras.dart';
 import '../../music/presentation/music_screen.dart';
 import '../../shell/widgets/tablet_nav_rail.dart';
+import '../../shell/widgets/floating_nav_bar.dart';
 import '../../post/data/post_repository.dart';
 import '../data/clips_warmup.dart';
 import '../../post/presentation/comments_sheet.dart';
@@ -162,8 +163,10 @@ class _ClipsScreenState extends State<ClipsScreen> {
       if (i > _current) _showTopBar = false; // swiped up -> hide
       if (i < _current) _showTopBar = true; // swiped down -> show
       _current = i;
-      _sideComments = null;
-      _sideCommentId = null;
+      if (_sideComments != null && i >= 0 && i < _visible.length) {
+        _sideComments = _visible[i];
+        _sideCommentId = null;
+      }
     });
   }
 
@@ -290,15 +293,11 @@ class _ClipsScreenState extends State<ClipsScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.black,
-        body: LayoutBuilder(builder: (context, constraints) {
-          final routeRail = !widget.embedded && MediaQuery.sizeOf(context).shortestSide >= 600 &&
-              constraints.maxWidth >= 600 && TabletShellNavigation.select != null;
-          final sideComments = MediaQuery.sizeOf(context).shortestSide >= 600 &&
-              constraints.maxWidth - (routeRail ? 73 : 0) >= 820;
-          final comments = sideComments ? _sideComments : null;
-          return Row(children: [
-            if (routeRail) ...[
-              SafeArea(child: TabletNavRail(items: yapyardNavItems, currentIndex: 2,
+        bottomNavigationBar: !widget.embedded && MediaQuery.sizeOf(context).shortestSide >= 600 &&
+            TabletShellNavigation.select != null
+          ? Center(heightFactor: 1, child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 720),
+              child: FloatingNavBar(items: yapyardNavItems, currentIndex: 2,
                 onTap: (index) {
                   final select = TabletShellNavigation.select;
                   Navigator.of(context).popUntil((route) => route.isFirst);
@@ -309,9 +308,13 @@ class _ClipsScreenState extends State<ClipsScreen> {
                   Navigator.of(context).popUntil((route) => route.isFirst);
                   create?.call();
                 },
-              )),
-              const VerticalDivider(width: 1),
-            ],
+              )))
+          : null,
+        body: LayoutBuilder(builder: (context, constraints) {
+          final sideComments = MediaQuery.sizeOf(context).shortestSide >= 600 &&
+              constraints.maxWidth >= 600;
+          final comments = sideComments ? _sideComments : null;
+          return Row(children: [
             Expanded(child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 680),
@@ -431,29 +434,43 @@ class _ClipsScreenState extends State<ClipsScreen> {
                 ),
               ),
             )),
-            if (comments != null) ...[
-              const VerticalDivider(width: 1),
-              SizedBox(
-                key: const ValueKey('clips-tablet-comments'),
-                width: 360,
-                child: Material(
-                  color: AppColors.surface,
-                  child: MediaQuery.removeViewInsets(
-                    context: context,
-                    removeBottom: true,
-                    child: widget.debugCommentsBuilder?.call(context, comments,
-                      () => setState(() { _sideComments = null; _sideCommentId = null; })) ??
-                      CommentsSheet(
-                        key: ValueKey('tablet-comments-${comments.id}'),
-                        post: comments,
-                        initialCommentId: _sideCommentId,
-                        fillAvailable: true,
-                        onClose: () => setState(() { _sideComments = null; _sideCommentId = null; }),
+            AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              layoutBuilder: (currentChild, previousChildren) => Stack(
+                alignment: Alignment.centerRight,
+                children: [...previousChildren, ?currentChild],
+              ),
+              transitionBuilder: (child, animation) => SizeTransition(
+                sizeFactor: animation, axis: Axis.horizontal, alignment: Alignment.centerRight,
+                child: FadeTransition(opacity: animation, child: child),
+              ),
+              child: comments == null ? const SizedBox.shrink(key: ValueKey('no-clip-comments')) :
+                SizedBox(
+                  key: const ValueKey('clips-tablet-comments'),
+                  width: math.min(360, constraints.maxWidth * 0.42),
+                  child: DecoratedBox(
+                    decoration: const BoxDecoration(border: Border(left: BorderSide(color: AppColors.border))),
+                    child: Material(
+                      color: AppColors.surface,
+                      child: MediaQuery.removeViewInsets(
+                        context: context,
+                        removeBottom: true,
+                        child: widget.debugCommentsBuilder?.call(context, comments,
+                          () => setState(() { _sideComments = null; _sideCommentId = null; })) ??
+                          CommentsSheet(
+                            key: ValueKey('tablet-comments-${comments.id}'),
+                            post: comments,
+                            initialCommentId: _sideCommentId,
+                            fillAvailable: true,
+                            onClose: () => setState(() { _sideComments = null; _sideCommentId = null; }),
+                          ),
                       ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+            ),
           ]);
         }),
       ),

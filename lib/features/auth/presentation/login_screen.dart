@@ -1,3 +1,4 @@
+import 'auth_tablet_frame.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -177,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: GlowBackground(
-        child: SafeArea(
+        child: AuthTabletFrame(child: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) => SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -285,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
-        ),
+        )),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'auth_tablet_frame.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/constants/languages.dart';
@@ -42,8 +43,10 @@ class _ChooseLanguageScreenState extends State<ChooseLanguageScreen> {
         .toList();
     return Scaffold(
       body: GlowBackground(
-        child: SafeArea(
-          child: Padding(
+        child: AuthTabletFrame(child: SafeArea(
+          child: LayoutBuilder(builder: (context, box) {
+            final compact = box.maxHeight < 480;
+            return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,11 +59,13 @@ class _ChooseLanguageScreenState extends State<ChooseLanguageScreen> {
                     backgroundColor: AppColors.surface.withValues(alpha: 0.7),
                   ),
                 ),
-                const SizedBox(height: 14),
-                const IgLogo(size: 24),
-                const SizedBox(height: 12),
-                const Text(
-                  'Choose your\nlanguage',
+                if (!compact) ...[
+                  const SizedBox(height: 14),
+                  const IgLogo(size: 24),
+                  const SizedBox(height: 12),
+                ],
+                Text(
+                  compact ? 'Choose your language' : 'Choose your\nlanguage',
                   style: TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.w800,
@@ -69,7 +74,7 @@ class _ChooseLanguageScreenState extends State<ChooseLanguageScreen> {
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                if (!compact) const Text(
                   'Step 1 of 2 · you can change it later in Settings',
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
@@ -158,8 +163,9 @@ class _ChooseLanguageScreenState extends State<ChooseLanguageScreen> {
                 const SizedBox(height: 16),
               ],
             ),
-          ),
-        ),
+          );
+          }),
+        )),
       ),
     );
   }
