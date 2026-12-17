@@ -41,13 +41,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FloatingNavBar), findsNothing);
     expect(find.byType(NavigationRail), findsOneWidget);
-    await tester.tap(find.text('Chats'));
+    await tester.tap(find.byIcon(Icons.chat_outlined).first);
     expect(selected, 2);
     await tester.tap(find.byTooltip('Create'));
     expect(creates, 1);
     tester.view.physicalSize = const Size(1280, 800);
     await tester.pumpAndSettle();
-    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).extended, isTrue);
+    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).extended, isFalse);
+    expect(tester.widget<NavigationRail>(find.byType(NavigationRail)).labelType, NavigationRailLabelType.none);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
   });

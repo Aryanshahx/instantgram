@@ -64,7 +64,41 @@ Future<void> showComments(
   Post post, {
   ValueChanged<double?>? onSheetTop,
   String? initialCommentId,
+  Stream<List<Comment>>? debugStream,
+  String? debugMyUid,
 }) {
+  final size = MediaQuery.sizeOf(context);
+  // On wide tablets, keep the content visible and use a full-height side panel.
+  if (size.shortestSide >= 600 && size.width >= 900) {
+    return showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close comments',
+      barrierColor: Colors.black54,
+      transitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (dialogContext, _, _) => Align(
+        alignment: Alignment.centerRight,
+        child: SafeArea(
+          left: false,
+          child: SizedBox(
+            key: const ValueKey('tablet-comments-side-panel'),
+            width: 420,
+            child: Material(
+              color: AppColors.surface,
+              child: CommentsSheet(
+                post: post,
+                initialCommentId: initialCommentId,
+                stream: debugStream,
+                myUid: debugMyUid,
+                fillAvailable: true,
+                onClose: () => Navigator.of(dialogContext).pop(),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
@@ -74,7 +108,7 @@ Future<void> showComments(
     backgroundColor: Colors.transparent,
     elevation: 0,
     barrierColor: onSheetTop != null ? Colors.transparent : null,
-    builder: (_) => CommentsPanel(post: post, onSheetTop: onSheetTop, initialCommentId: initialCommentId),
+    builder: (_) => CommentsPanel(post: post, onSheetTop: onSheetTop, initialCommentId: initialCommentId, stream: debugStream, myUid: debugMyUid),
   );
   // v0.10: no null here. The future ends when the close STARTS; the panel
   // itself says null when the close animation is really finished (before,
@@ -290,8 +324,12 @@ class CommentsSheet extends StatefulWidget {
     this.onHeaderDragEnd,
     this.topInset,
     this.initialCommentId,
+    this.fillAvailable = false,
+    this.onClose,
   });
   final String? initialCommentId;
+  final bool fillAvailable;
+  final VoidCallback? onClose;
   final Post post;
 
   /// Tests: who is signed in.
@@ -875,13 +913,17 @@ class _CommentsSheetState extends State<CommentsSheet> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 6),
-            child: Text(
-              'Comments',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
-            ),
-          ),
+          if (widget.onClose == null)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 6),
+              child: Text('Comments', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+            )
+          else
+            Row(children: [
+              const SizedBox(width: 48),
+              const Expanded(child: Center(child: Text('Comments', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)))),
+              IconButton(tooltip: 'Close comments', onPressed: widget.onClose, icon: const Icon(Icons.close)),
+            ]),
         ],
       ),
     );
@@ -951,6 +993,12 @@ class _CommentsSheetState extends State<CommentsSheet> {
       ],
     );
     if (widget.scrollController != null) return body;
+    if (widget.fillAvailable) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+        child: body,
+      );
+    }
     // old fixed sheet (tests, simple use)
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.75,

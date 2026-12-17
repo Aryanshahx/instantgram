@@ -33,6 +33,7 @@ import '../../../shared/widgets/net_image.dart';
 import '../../../shared/widgets/seek_bar.dart';
 import '../../../shared/widgets/video_extras.dart';
 import '../../music/presentation/music_screen.dart';
+import '../../shell/widgets/tablet_nav_rail.dart';
 import '../../post/data/post_repository.dart';
 import '../data/clips_warmup.dart';
 import '../../post/presentation/comments_sheet.dart';
@@ -60,8 +61,17 @@ class ClipsScreen extends StatefulWidget {
     this.initialIndex = 0,
     this.initialCommentId,
     this.source,
+    this.embedded = false,
+    this.onClose,
+    this.debugPlayerBuilder,
+    this.debugCommentsBuilder,
   });
 
+  /// Widget-test overrides; production uses the real player and comments.
+  final Widget Function(BuildContext, Post, VoidCallback)? debugPlayerBuilder;
+  final Widget Function(BuildContext, Post, VoidCallback)? debugCommentsBuilder;
+  final bool embedded;
+  final VoidCallback? onClose;
   final List<Post>? clips;
   final int initialIndex;
   final String? initialCommentId;
@@ -82,6 +92,8 @@ class _ClipsScreenState extends State<ClipsScreen> {
   double _volume = 1;
   bool _showTopBar = true;
   bool _panelOpen = false; // comments open: no back button / title
+  Post? _sideComments;
+  String? _sideCommentId;
   int _count = 0;
   final Set<String> _deleted = {};
   Stream<List<Post>>? _stream;
@@ -150,6 +162,8 @@ class _ClipsScreenState extends State<ClipsScreen> {
       if (i > _current) _showTopBar = false; // swiped up -> hide
       if (i < _current) _showTopBar = true; // swiped down -> show
       _current = i;
+      _sideComments = null;
+      _sideCommentId = null;
     });
   }
 
@@ -178,7 +192,7 @@ class _ClipsScreenState extends State<ClipsScreen> {
   /// a paused clip started again when a new clip arrived).
   final List<Post> _order = [];
 
-  Widget _pager(List<Post> all) {
+  Widget _pager(List<Post> all, {required bool sideComments}) {
     final fresh = all
         .where(
           (c) => !_deleted.contains(c.id) && !HyperFeed.instance.isHidden(c.id),
@@ -238,6 +252,10 @@ class _ClipsScreenState extends State<ClipsScreen> {
                 onReveal: () =>
                     setState(() => HyperIntelligence.instance.reveal(clips[i])),
               )
+            : widget.debugPlayerBuilder != null
+            ? widget.debugPlayerBuilder!(context, clips[i], () {
+                if (sideComments) setState(() { _sideComments = clips[i]; _sideCommentId = null; });
+              })
             : ClipPlayer(
                 key: ValueKey(clips[i].id),
                 clip: clips[i],
@@ -249,6 +267,9 @@ class _ClipsScreenState extends State<ClipsScreen> {
                 onToggleMute: _toggleMute,
                 onVolumeChanged: _setVolume,
                 onFinished: _next,
+                onSideComments: sideComments ? (post, commentId) {
+                  setState(() { _sideComments = post; _sideCommentId = commentId; });
+                } : null,
                 onPanel: (open) {
                   if (mounted) setState(() => _panelOpen = open);
                 },
@@ -269,10 +290,32 @@ class _ClipsScreenState extends State<ClipsScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.black,
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 680),
-            child: Stack(
+        body: LayoutBuilder(builder: (context, constraints) {
+          final routeRail = !widget.embedded && MediaQuery.sizeOf(context).shortestSide >= 600 &&
+              constraints.maxWidth >= 600 && TabletShellNavigation.select != null;
+          final sideComments = MediaQuery.sizeOf(context).shortestSide >= 600 &&
+              constraints.maxWidth - (routeRail ? 73 : 0) >= 820;
+          final comments = sideComments ? _sideComments : null;
+          return Row(children: [
+            if (routeRail) ...[
+              SafeArea(child: TabletNavRail(items: yapyardNavItems, currentIndex: 2,
+                onTap: (index) {
+                  final select = TabletShellNavigation.select;
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  select?.call(index);
+                },
+                onCreate: () {
+                  final create = TabletShellNavigation.create;
+                  Navigator.of(context).popUntil((route) => route.isFirst);
+                  create?.call();
+                },
+              )),
+              const VerticalDivider(width: 1),
+            ],
+            Expanded(child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: Stack(
           children: [
             Positioned.fill(
               // the video goes down behind the name / caption and the
@@ -281,7 +324,7 @@ class _ClipsScreenState extends State<ClipsScreen> {
                 top: false,
                 bottom: false,
                 child: widget.clips != null
-                    ? _pager(widget.clips!)
+                    ? _pager(widget.clips!, sideComments: sideComments)
                     : StreamBuilder<List<Post>>(
                         stream: _stream,
                         initialData: ClipsWarmup.instance.latest,
@@ -292,7 +335,7 @@ class _ClipsScreenState extends State<ClipsScreen> {
                           if (!snap.hasData) {
                             return const LoadingView(kind: SkeletonKind.clip);
                           }
-                          return _pager(snap.data!);
+                          return _pager(snap.data!, sideComments: sideComments);
                         },
                       ),
               ),
@@ -322,7 +365,13 @@ class _ClipsScreenState extends State<ClipsScreen> {
                             const SizedBox(width: 4),
                             IconButton(
                               tooltip: 'Back',
-                              onPressed: () => Navigator.of(context).maybePop(),
+                              onPressed: () {
+                                if (widget.embedded && widget.onClose != null) {
+                                  widget.onClose!();
+                                } else {
+                                  Navigator.of(context).maybePop();
+                                }
+                              },
                               icon: const Icon(
                                 Icons.arrow_back,
                                 size: 24,
@@ -379,9 +428,34 @@ class _ClipsScreenState extends State<ClipsScreen> {
               ),
             ),
           ],
-            ),
-          ),
-        ),
+                ),
+              ),
+            )),
+            if (comments != null) ...[
+              const VerticalDivider(width: 1),
+              SizedBox(
+                key: const ValueKey('clips-tablet-comments'),
+                width: 360,
+                child: Material(
+                  color: AppColors.surface,
+                  child: MediaQuery.removeViewInsets(
+                    context: context,
+                    removeBottom: true,
+                    child: widget.debugCommentsBuilder?.call(context, comments,
+                      () => setState(() { _sideComments = null; _sideCommentId = null; })) ??
+                      CommentsSheet(
+                        key: ValueKey('tablet-comments-${comments.id}'),
+                        post: comments,
+                        initialCommentId: _sideCommentId,
+                        fillAvailable: true,
+                        onClose: () => setState(() { _sideComments = null; _sideCommentId = null; }),
+                      ),
+                  ),
+                ),
+              ),
+            ],
+          ]);
+        }),
       ),
     );
   }
@@ -421,6 +495,7 @@ class ClipPlayer extends StatefulWidget {
     this.onVolumeChanged,
     this.onFinished,
     this.onPanel,
+    this.onSideComments,
     this.onDeleted,
     this.source = ViewSource.clips,
     this.initialCommentId,
@@ -441,6 +516,7 @@ class ClipPlayer extends StatefulWidget {
 
   /// Comments opened (true) / closed (false).
   final ValueChanged<bool>? onPanel;
+  final void Function(Post, String?)? onSideComments;
   final VoidCallback? onDeleted;
 
   @override
@@ -1072,6 +1148,11 @@ class _ClipPlayerState extends State<ClipPlayer>
 
   Future<void> _openComments(Post c, {String? initialCommentId}) async {
     setState(() => _detailsOpen = false);
+    final sideComments = widget.onSideComments;
+    if (sideComments != null) {
+      sideComments(c, initialCommentId);
+      return;
+    }
     widget.onPanel?.call(true);
     try {
       await showComments(context, c, onSheetTop: _onSheetTop,

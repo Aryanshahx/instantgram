@@ -74,7 +74,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _push(BuildContext context, Widget page) =>
       Navigator.of(context)
-          .push(MaterialPageRoute<void>(builder: (_) => page))
+          .push(MaterialPageRoute<void>(builder: (_) => SettingsTabletFrame(child: page)))
           .then((_) {
             if (mounted) setState(() {}); // e.g. Activity status On / Off
           });
@@ -279,7 +279,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
-      body: ListView(
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: ListView(
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           Padding(
@@ -341,7 +344,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ],
+          ),
+        ),
       ),
+    );
+  }
+}
+
+/// Keeps settings subpages readable without affecting phone routes.
+class SettingsTabletFrame extends StatelessWidget {
+  const SettingsTabletFrame({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    if (size.shortestSide < 600 || size.width < 800) return child;
+    return ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+      child: Center(child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760), child: child,
+      )),
     );
   }
 }

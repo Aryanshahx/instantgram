@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'widgets/tablet_nav_rail.dart';
 import '../../core/services/calls.dart';
 import '../../shared/navigation.dart' show openPostById;
 import '../../core/services/chat_prefs.dart';
@@ -49,13 +50,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   static const _clipsIndex = 2;
 
-  static const _items = [
-    NavItem('Discover', Icons.home_outlined, Icons.home_rounded),
-    NavItem('Explore', Icons.explore_outlined, Icons.explore),
-    NavItem('Clips', Icons.play_circle_outline, Icons.play_circle),
-    NavItem('Chats', Icons.chat_bubble_outline, Icons.chat_bubble),
-    NavItem('Me', Icons.person_outline, Icons.person),
-  ];
+  static const _items = yapyardNavItems;
 
   int _index = 0;
   AppLifecycleListener? _life;
@@ -64,6 +59,8 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
+    TabletShellNavigation.select = _selectFromClipRoute;
+    TabletShellNavigation.create = _createFromClipRoute;
     AppSettings.instance.load();
     ContentFilter.instance.start(widget.uid);
     // v0.18: Hyper Intelligence (sensitive setting + under 18)
@@ -179,6 +176,8 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    if (TabletShellNavigation.select == _selectFromClipRoute) TabletShellNavigation.select = null;
+    if (TabletShellNavigation.create == _createFromClipRoute) TabletShellNavigation.create = null;
     _shared?.cancel();
     UsageTracker.instance
       ..onLimitReached = null
@@ -216,9 +215,14 @@ class _MainShellState extends State<MainShell> {
     );
   }
 
+  void _selectFromClipRoute(int i) { if (mounted) _onTap(i); }
+  void _createFromClipRoute() { if (mounted) showCreateSheet(context); }
+
   void _onTap(int i) {
-    if (i == _clipsIndex) {
-      // Clips open full-screen (like the design).
+    final size = MediaQuery.sizeOf(context);
+    final tablet = size.shortestSide >= 600 && size.width >= 600;
+    if (i == _clipsIndex && !tablet) {
+      // On phones retain the existing full-screen route.
       Navigator.of(context)
           .push(MaterialPageRoute(builder: (_) => const ClipsScreen()));
       return;
@@ -244,7 +248,9 @@ class _MainShellState extends State<MainShell> {
     final pages = <Widget>[
       HomeScreen(uid: widget.uid),
       const ExploreScreen(),
-      const SizedBox.shrink(), // Clips placeholder (opens as a route)
+      _index == _clipsIndex
+          ? ClipsScreen(embedded: true, onClose: () => setState(() => _index = 0))
+          : const SizedBox.shrink(), // dispose the player when leaving Clips
       const ChatsScreen(),
       ProfileScreen(uid: widget.uid),
     ];
@@ -299,32 +305,12 @@ class AdaptiveNavigationShell extends StatelessWidget {
           ),
         );
       }
-      final expandedRail = constraints.maxWidth >= 1150;
       return Scaffold(
         body: SafeArea(
           child: Row(
             children: [
-              NavigationRail(
-                selectedIndex: currentIndex,
-                onDestinationSelected: onTap,
-                extended: expandedRail,
-                labelType: expandedRail
-                    ? NavigationRailLabelType.none
-                    : NavigationRailLabelType.all,
-                leading: IconButton(
-                  tooltip: 'Create',
-                  onPressed: onCreate,
-                  icon: const Icon(Icons.add_circle_outline),
-                ),
-                destinations: [
-                  for (final item in items)
-                    NavigationRailDestination(
-                      icon: Icon(item.icon),
-                      selectedIcon: Icon(item.activeIcon),
-                      label: Text(item.label),
-                    ),
-                ],
-              ),
+              TabletNavRail(items: items, currentIndex: currentIndex,
+                onTap: onTap, onCreate: onCreate),
               const VerticalDivider(width: 1),
               Expanded(
                 child: Center(
