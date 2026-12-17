@@ -22,6 +22,8 @@ class ContentFilter {
   final ValueNotifier<int> version = ValueNotifier(0);
 
   final List<StreamSubscription<dynamic>> _subs = [];
+  Completer<bool>? _ready;
+  Future<bool> get ready => _ready?.future ?? Future.value(false);
 
   String get me => _me;
 
@@ -53,17 +55,32 @@ class ContentFilter {
     _me = uid;
     final db = FirebaseFirestore.instance;
     final user = db.collection('users').doc(uid);
-    void onErr(Object _) {}
+    final ready = _ready = Completer<bool>();
+    final loaded = <int>{};
+    void loadedPart(int part, int count) {
+      if (ready.isCompleted) return;
+      // The existing queries are capped: a truncated list cannot prove access.
+      if (count >= 1000) { ready.complete(false); return; }
+      loaded.add(part);
+      if (loaded.length == 3) ready.complete(true);
+    }
+    void onErr(Object _) { if (!ready.isCompleted) ready.complete(false); }
     _subs.add(
-      user.collection('following').limit(1000).snapshots().listen((s) {
+      user.collection('following').limit(1000).snapshots(includeMetadataChanges: true).listen((s) {
         _following = s.docs.map((d) => d.id).toSet();
         _bump();
+        if (!s.metadata.isFromCache && !s.metadata.hasPendingWrites) {
+          loadedPart(0, s.docs.length);
+        }
       }, onError: onErr),
     );
     _subs.add(
-      user.collection('blocked').limit(1000).snapshots().listen((s) {
+      user.collection('blocked').limit(1000).snapshots(includeMetadataChanges: true).listen((s) {
         _blocked = s.docs.map((d) => d.id).toSet();
         _bump();
+        if (!s.metadata.isFromCache && !s.metadata.hasPendingWrites) {
+          loadedPart(1, s.docs.length);
+        }
       }, onError: onErr),
     );
     _subs.add(
@@ -71,15 +88,21 @@ class ContentFilter {
           .collection('users')
           .where('isPrivate', isEqualTo: true)
           .limit(1000)
-          .snapshots()
+          .snapshots(includeMetadataChanges: true)
           .listen((s) {
             _private = s.docs.map((d) => d.id).toSet();
             _bump();
+            if (!s.metadata.isFromCache && !s.metadata.hasPendingWrites) {
+              loadedPart(2, s.docs.length);
+            }
           }, onError: onErr),
     );
   }
 
   void stop() {
+    final ready = _ready;
+    if (ready != null && !ready.isCompleted) ready.complete(false);
+    _ready = null;
     for (final s in _subs) {
       s.cancel();
     }

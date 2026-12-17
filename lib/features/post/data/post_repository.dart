@@ -421,12 +421,14 @@ class PostRepository {
 
   // ---------------- Queries ----------------
 
-  Stream<Post?> watch(String id) => _posts
-      .doc(id)
-      .snapshots()
-      .map((s) => s.exists ? Post.fromDoc(s) : null)
-      // hidden (blocked / private / audience) -> treated as "not found"
-      .map((p) => p == null || _filter.canSee(p) ? p : null);
+  Stream<Post?> watch(String id) => _filter
+      .visiblePosts(
+        _posts.doc(id).snapshots().map(
+          (s) => s.exists ? <Post>[Post.fromDoc(s)] : <Post>[],
+        ),
+      )
+      // Re-evaluate when following, block, or privacy settings load/change.
+      .map((posts) => posts.isEmpty ? null : posts.first);
 
   ContentFilter get _filter => ContentFilter.instance;
 
@@ -722,6 +724,54 @@ class PostRepository {
             )
             .toList(),
       );
+
+  /// Include a shared comment and its parent even beyond the first 300.
+  Stream<List<Comment>> commentsWithTarget(String postId, String targetId) {
+    final collection = _posts.doc(postId).collection('comments');
+    bool allowed(Comment c) => !_filter.isBlocked(c.authorId) &&
+        !HyperIntelligence.instance.hidesComment(c);
+    return Stream<List<Comment>>.multi((sink) {
+      List<Comment>? base;
+      Comment? target;
+      Comment? parent;
+      StreamSubscription<dynamic>? parentSub;
+      String? parentId;
+      void emit() {
+        if (base == null) return;
+        final all = <String, Comment>{for (final c in base!) c.id: c};
+        if (parent != null && allowed(parent!)) all[parent!.id] = parent!;
+        if (target != null && allowed(target!) &&
+            (!target!.isReply || all.containsKey(target!.parentId))) {
+          all[target!.id] = target!;
+        }
+        sink.add(all.values.toList());
+      }
+      final baseSub = comments(postId).listen((value) { base = value; emit(); },
+          onError: sink.addError);
+      final targetSub = collection.doc(targetId).snapshots().listen((doc) {
+        target = doc.exists ? Comment.fromDoc(doc) : null;
+        final newParent = target?.isReply == true ? target!.parentId : null;
+        if (newParent != parentId) {
+          parentId = newParent;
+          parent = null;
+          parentSub?.cancel();
+          if (newParent != null) {
+            parentSub = collection.doc(newParent).snapshots().listen((doc) {
+              if (parentId != newParent) return;
+              parent = doc.exists ? Comment.fromDoc(doc) : null;
+              emit();
+            }, onError: sink.addError);
+          }
+        }
+        emit();
+      }, onError: sink.addError);
+      sink.onCancel = () async {
+        await baseSub.cancel();
+        await targetSub.cancel();
+        await parentSub?.cancel();
+      };
+    });
+  }
 
   /// Adds a comment (v0.8: text, photo or GIF; [replyTo] = reply).
   Future<void> addComment(

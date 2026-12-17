@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/services/calls.dart';
+import '../../shared/navigation.dart' show openPostById;
 import '../../core/services/chat_prefs.dart';
 import '../../core/services/deep_links.dart';
 import '../../core/services/media_prefetch.dart';
@@ -88,6 +89,8 @@ class _MainShellState extends State<MainShell> {
     // instantgram://u/<username> (shared profile links + QR codes)
     DeepLinks.instance.start((name) {
       if (mounted) openUsername(context, name);
+    }, onPost: (postId, commentId) {
+      if (mounted) unawaited(openPostById(context, postId, commentId: commentId, sharedLink: true));
     });
     unawaited(_startCalls());
     // v0.0.2: one login, many accounts -> "Choose account"

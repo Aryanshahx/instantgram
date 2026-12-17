@@ -7,7 +7,7 @@ import { notSetUp, serviceAccount } from '../lib/google.js';
 import { handleOtp } from '../lib/otp.js';
 
 const APP_PACKAGE = 'com.hypertechlabs.instantgram';
-const DOWNLOAD_URL = 'https://github.com/Aryanshahx/instantgram/releases/latest';
+const DOWNLOAD_URL = 'https://play.google.com/store/apps/details?id=com.hypertechlabs.instantgram';
 
 export function cleanName(raw) {
   const n = String(raw || '').trim().toLowerCase().replace(/^@/, '');
@@ -50,8 +50,31 @@ export function page(name) {
 <script>
   // Android Chrome opens apps with intent:// links
   var a = document.getElementById('open');
-  if (a && /Android/i.test(navigator.userAgent)) a.href = ${JSON.stringify(intent)};
+  if (a && /Android/i.test(navigator.userAgent)) {
+    a.href = ${JSON.stringify(intent)};
+    try { window.location.replace(a.href); } catch (_) {}
+  }
 </script>
+</body></html>`;
+}
+
+
+// Link landing page never fetches or exposes private post content.
+export function postPage(id, comment = '') {
+  const query = comment ? `?comment=${encodeURIComponent(comment)}` : '';
+  const appUrl = `instantgram://p/${id}${query}`;
+  const intent = `intent://p/${id}${query}#Intent;scheme=instantgram;package=${APP_PACKAGE};`
+    + `S.browser_fallback_url=${encodeURIComponent(DOWNLOAD_URL)};end`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Open on Yapyard</title>
+<meta property="og:title" content="Open on Yapyard"><meta property="og:description" content="See this post on Yapyard.">
+<style>body{margin:0;background:#0c0d12;color:#fff;font-family:system-ui;display:grid;place-items:center;min-height:100vh}
+main{text-align:center;padding:32px}h1{color:#caff45}a{display:block;padding:15px;margin:12px;border-radius:14px;text-decoration:none}
+.open{background:#caff45;color:#111;font-weight:700}.get{color:#fff;border:1px solid #888}</style></head>
+<body><main><h1>Yapyard</h1><p>Open this post in Yapyard.</p>
+<a class="open" id="open" href="${appUrl}">Open in Yapyard</a>
+<a class="get" href="${DOWNLOAD_URL}">Get it on Google Play</a></main>
+<script>if (/Android/i.test(navigator.userAgent)) { var a=document.getElementById('open'); a.href=${JSON.stringify(intent)}; try { window.location.replace(a.href); } catch (_) {} }</script>
 </body></html>`;
 }
 
@@ -65,6 +88,17 @@ const otp = postHandler(async (req, body) => {
 export default function handler(req, res) {
   if (req.method === 'POST' || req.method === 'OPTIONS') return otp(req, res);
   const url = new URL(req.url, 'http://x');
+  const post = url.searchParams.get('post');
+  if (post != null) {
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(post)) { res.statusCode = 404; res.end('Not found'); return; }
+    const comments = url.searchParams.getAll('comment');
+    if (comments.length > 1 || (comments.length && !/^[A-Za-z0-9_-]{1,128}$/.test(comments[0]))) { res.statusCode = 404; res.end('Not found'); return; }
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.end(postPage(post, comments[0] || ''));
+    return;
+  }
   const name = cleanName(url.searchParams.get('name'));
   res.statusCode = name ? 200 : 404;
   res.setHeader('Content-Type', 'text/html; charset=utf-8');

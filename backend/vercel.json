@@ -1,6 +1,7 @@
 {
   "rewrites": [
     { "source": "/u/:name", "destination": "/api/u?name=:name" },
+    { "source": "/p/:id", "destination": "/api/u?post=:id" },
     { "source": "/api/upload-url", "destination": "/api/media?op=upload" },
     { "source": "/api/delete-media", "destination": "/api/media?op=delete" },
     { "source": "/api/multipart", "destination": "/api/media?op=multipart" }

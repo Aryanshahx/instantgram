@@ -58,11 +58,13 @@ class ClipsScreen extends StatefulWidget {
     super.key,
     this.clips,
     this.initialIndex = 0,
+    this.initialCommentId,
     this.source,
   });
 
   final List<Post>? clips;
   final int initialIndex;
+  final String? initialCommentId;
 
   /// Where the clips were opened from (Analytics). null = Clips tab.
   final String? source;
@@ -239,6 +241,7 @@ class _ClipsScreenState extends State<ClipsScreen> {
             : ClipPlayer(
                 key: ValueKey(clips[i].id),
                 clip: clips[i],
+                initialCommentId: i == widget.initialIndex ? widget.initialCommentId : null,
                 active: i == _current,
                 muted: _muted,
                 volume: _volume,
@@ -420,8 +423,10 @@ class ClipPlayer extends StatefulWidget {
     this.onPanel,
     this.onDeleted,
     this.source = ViewSource.clips,
+    this.initialCommentId,
   });
 
+  final String? initialCommentId;
   final Post clip;
 
   /// Where it is watched (for Analytics).
@@ -563,6 +568,11 @@ class _ClipPlayerState extends State<ClipPlayer>
     super.initState();
     _openItem();
     if (widget.active) _startActive();
+    if (widget.initialCommentId != null && widget.active) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openComments(widget.clip, initialCommentId: widget.initialCommentId);
+      });
+    }
   }
 
   /// Prepares the current item (video player or photo).
@@ -1060,11 +1070,12 @@ class _ClipPlayerState extends State<ClipPlayer>
 
   // ---------------- comments panel (v0.9) ----------------
 
-  Future<void> _openComments(Post c) async {
+  Future<void> _openComments(Post c, {String? initialCommentId}) async {
     setState(() => _detailsOpen = false);
     widget.onPanel?.call(true);
     try {
-      await showComments(context, c, onSheetTop: _onSheetTop);
+      await showComments(context, c, onSheetTop: _onSheetTop,
+          initialCommentId: initialCommentId);
     } finally {
       // v0.10: the panel says null itself when its close animation ends
       // (buttons come back). Here only the back button / title.

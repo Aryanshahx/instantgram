@@ -6,6 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/utils/share.dart' show commentLink;
+
 import '../../../core/services/spam_guard.dart';
 import '../../../core/services/gif_search.dart';
 import '../../../core/services/hyper_intelligence.dart';
@@ -37,7 +39,7 @@ import '../../../shared/widgets/see_translation.dart';
 String commentShareText(Post post, Comment c) {
   final what = post.isClip ? 'clip' : 'post';
   final text = c.text.isNotEmpty ? '"${c.text}"' : '(photo / GIF comment)';
-  final link = post.coverUrl.isNotEmpty ? post.coverUrl : post.mediaUrl;
+  final link = commentLink(post, c.id);
   return '$text\n— @${c.authorUsername}, on a $what by '
       '@${post.authorUsername} on Yapyard\n$link';
 }
@@ -61,6 +63,7 @@ Future<void> showComments(
   BuildContext context,
   Post post, {
   ValueChanged<double?>? onSheetTop,
+  String? initialCommentId,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -71,7 +74,7 @@ Future<void> showComments(
     backgroundColor: Colors.transparent,
     elevation: 0,
     barrierColor: onSheetTop != null ? Colors.transparent : null,
-    builder: (_) => CommentsPanel(post: post, onSheetTop: onSheetTop),
+    builder: (_) => CommentsPanel(post: post, onSheetTop: onSheetTop, initialCommentId: initialCommentId),
   );
   // v0.10: no null here. The future ends when the close STARTS; the panel
   // itself says null when the close animation is really finished (before,
@@ -87,8 +90,10 @@ class CommentsPanel extends StatefulWidget {
     this.onSheetTop,
     this.stream,
     this.myUid,
+    this.initialCommentId,
   });
 
+  final String? initialCommentId;
   final Post post;
   final ValueChanged<double?>? onSheetTop;
 
@@ -247,6 +252,7 @@ class _CommentsPanelState extends State<CommentsPanel> {
                 ),
                 child: CommentsSheet(
                   post: widget.post,
+                  initialCommentId: widget.initialCommentId,
                   stream: widget.stream,
                   myUid: widget.myUid,
                   scrollController: scroll,
@@ -283,7 +289,9 @@ class CommentsSheet extends StatefulWidget {
     this.onHeaderDrag,
     this.onHeaderDragEnd,
     this.topInset,
+    this.initialCommentId,
   });
+  final String? initialCommentId;
   final Post post;
 
   /// Tests: who is signed in.
@@ -308,7 +316,10 @@ class _CommentsSheetState extends State<CommentsSheet> {
   final _ctrl = TextEditingController();
   final _focus = FocusNode();
   late final Stream<List<Comment>> _stream =
-      widget.stream ?? PostRepository.instance.comments(widget.post.id);
+      widget.stream ?? (widget.initialCommentId == null
+          ? PostRepository.instance.comments(widget.post.id)
+          : PostRepository.instance.commentsWithTarget(
+              widget.post.id, widget.initialCommentId!));
 
   /// v0.11: the list has its OWN scroll controller, so scrolling comments
   /// never makes the panel full screen (only dragging the header does).
@@ -712,6 +723,20 @@ class _CommentsSheetState extends State<CommentsSheet> {
       me: widget.myUid ?? UserRepository.instance.myUid,
       pinned: _pinned,
     );
+    final target = widget.initialCommentId;
+    if (target != null) {
+      final index = ordered.indexWhere((g) =>
+          g.$1.id == target || g.$2.any((r) => r.id == target));
+      if (index >= 0) {
+        final group = ordered.removeAt(index);
+        ordered.insert(0, group);
+        final replyIndex = group.$2.indexWhere((r) => r.id == target);
+        if (replyIndex > 0) {
+          group.$2.insert(0, group.$2.removeAt(replyIndex));
+        }
+        if (replyIndex >= 0) _closed.remove(group.$1.id);
+      }
+    }
     for (final (c, replies) in ordered) {
       out.add(c);
       if (replies.isEmpty) continue;
@@ -902,7 +927,10 @@ class _CommentsSheetState extends State<CommentsSheet> {
                   final r = rows[i];
                   if (r is _MoreReplies) return _repliesBar(r);
                   final c = r as Comment;
-                  return CommentTile(
+                  return Container(
+                    color: c.id == widget.initialCommentId
+                        ? AppColors.lime.withValues(alpha: 0.10) : null,
+                    child: CommentTile(
                     key: ValueKey('comment-${c.id}'),
                     postId: widget.post.id,
                     comment: c,
@@ -912,6 +940,7 @@ class _CommentsSheetState extends State<CommentsSheet> {
                     onDelete: () => _delete(c),
                     onLongPress: () =>
                         _commentMenu(c, me: me, canModerate: canModerate),
+                    ),
                   );
                 },
               );

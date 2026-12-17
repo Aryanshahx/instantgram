@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../features/chats/presentation/share_sheet.dart';
+import '../config/app_config.dart';
 import '../../features/post/data/post_repository.dart';
 import '../../features/profile/presentation/share_profile_sheet.dart';
 import '../../shared/models/post.dart';
@@ -12,9 +13,14 @@ import '../../shared/models/user_profile.dart';
 Future<void> sharePost(BuildContext context, Post post) =>
     showShareSheet(context, post);
 
-/// Public link of the post's media.
-String postLink(Post post) =>
-    post.coverUrl.isNotEmpty ? post.coverUrl : post.mediaUrl;
+/// Share the post itself, not a raw media URL.
+String postLink(Post post) => AppConfig.hasApi
+    ? '${AppConfig.apiBaseUrl}/p/${Uri.encodeComponent(post.id)}'
+    : 'instantgram://p/${Uri.encodeComponent(post.id)}';
+
+/// Link to a particular comment on the post.
+String commentLink(Post post, String commentId) =>
+    '${postLink(post)}?comment=${Uri.encodeQueryComponent(commentId)}';
 
 /// System share (WhatsApp, Telegram, ...). +1 share when sent.
 Future<void> shareToOtherApps(Post post) async {

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.hypertechlabs.instantgram",
+      "sha256_cert_fingerprints": ["B7:03:85:B2:D6:82:66:2D:22:28:1A:39:99:E2:7D:94:8A:B5:95:BC:D8:4B:C8:FB:E5:45:C5:09:32:EE:FE:75"]
+    }
+  }
+]

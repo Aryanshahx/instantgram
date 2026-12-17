@@ -8,6 +8,7 @@ import 'app.dart';
 import 'core/services/media_service.dart';
 import 'core/services/app_settings.dart';
 import 'core/services/calls.dart';
+import 'core/services/deep_links.dart';
 import 'core/services/error_reporter.dart';
 import 'core/services/video_cache.dart';
 import 'firebase_options.dart';
@@ -34,5 +35,6 @@ Future<void> main() async {
   );
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
+  DeepLinks.instance.initialize();
   runApp(const InstantGramApp());
 }
