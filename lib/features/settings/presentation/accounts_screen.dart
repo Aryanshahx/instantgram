@@ -751,6 +751,7 @@ Future<void> afterLoginChoice(
   BuildContext context,
   String uid, {
   Future<String?> Function(List<FamilyAccount> list)? choose,
+  bool rethrowRefreshError = false,
 }) async {
   final fam = AccountFamily.instance;
   final want = fam.wantUid;
@@ -764,6 +765,10 @@ Future<void> afterLoginChoice(
     list = await fam.refresh();
   } catch (e) {
     debugPrint('accounts: $e');
+    if (rethrowRefreshError) {
+      fam..wantUid = want..askAfterLogin = ask;
+      rethrow;
+    }
     return;
   }
   if (!context.mounted) return;

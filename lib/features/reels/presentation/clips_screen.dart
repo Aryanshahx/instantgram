@@ -296,7 +296,7 @@ class _ClipsScreenState extends State<ClipsScreen> {
         body: LayoutBuilder(builder: (context, constraints) {
           final routeSideNav = !widget.embedded && MediaQuery.sizeOf(context).shortestSide >= 600 &&
               TabletShellNavigation.select != null;
-          final availableWidth = constraints.maxWidth - (routeSideNav ? 200 : 0);
+          final availableWidth = constraints.maxWidth - (routeSideNav ? tabletFloatingNavWidth : 0);
           final sideComments = MediaQuery.sizeOf(context).shortestSide >= 600 &&
               availableWidth >= 456;
           final comments = sideComments ? _sideComments : null;

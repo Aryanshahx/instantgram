@@ -38,6 +38,7 @@ void main() {
     tester.view.physicalSize = const Size(800, 1280);
     await tester.pumpAndSettle();
     expect(find.byType(FloatingSideNavBar), findsOneWidget);
+    expect(tester.getSize(find.byType(FloatingSideNavBar)).width, 152);
     expect(find.byType(FloatingNavBar), findsNothing);
     tester.view.physicalSize = const Size(1000, 800);
     await tester.pumpAndSettle();

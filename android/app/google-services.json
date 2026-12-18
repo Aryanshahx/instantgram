@@ -12,7 +12,28 @@
           "package_name": "com.hypertechlabs.instantgram"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "450075121848-jthp7g51v4tuov4ij7ercu971frgv3n6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hypertechlabs.instantgram",
+            "certificate_hash": "ffc5386b8859a91a50fb5523f77938865ac25ecd"
+          }
+        },
+        {
+          "client_id": "450075121848-n5u3a4hrd4kf82306tc5cnnmfvkeqopm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hypertechlabs.instantgram",
+            "certificate_hash": "b2fb28e5c7e281c7341127c5ab8d2c211cf6a0b8"
+          }
+        },
+        {
+          "client_id": "450075121848-a83igbj42b9pbhnpp4qig1t9lj2qup9v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyANhW_x8Z5_KIGS-670af8cjMYrzGJcf6I"
@@ -20,7 +41,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "450075121848-a83igbj42b9pbhnpp4qig1t9lj2qup9v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

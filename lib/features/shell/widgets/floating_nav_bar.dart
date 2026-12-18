@@ -95,7 +95,9 @@ class FloatingNavBar extends StatelessWidget {
   }
 }
 
-/// The phone's exact floating pill, selection and create button, arranged
+const double tabletFloatingNavWidth = 152;
+
+/// The phone's floating pill, selection and create button, arranged
 /// vertically for tablets. The column scrolls if the viewport is very short.
 class FloatingSideNavBar extends StatelessWidget {
   const FloatingSideNavBar({super.key, required this.items, required this.currentIndex,
@@ -111,7 +113,7 @@ class FloatingSideNavBar extends StatelessWidget {
     child: SafeArea(
       right: false,
       child: SizedBox(
-        width: 200,
+        width: tabletFloatingNavWidth,
         child: Center(child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -121,7 +123,7 @@ class FloatingSideNavBar extends StatelessWidget {
                 filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
                 child: Container(
                   key: const ValueKey('floating-side-pill'),
-                  width: 184,
+                  width: 136,
                   padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                   decoration: BoxDecoration(
                     color: AppColors.navBar.withValues(alpha: 0.88),
@@ -131,8 +133,9 @@ class FloatingSideNavBar extends StatelessWidget {
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     for (var i = 0; i < items.length; i++)
                       SizedBox(height: 48, width: double.infinity, child: Center(
-                        child: _NavButton(key: ValueKey('side-${items[i].label}'),
-                          item: items[i], selected: i == currentIndex, onTap: () => onTap(i)),
+                        child: FittedBox(fit: BoxFit.scaleDown, child: _NavButton(
+                          key: ValueKey('side-${items[i].label}'),
+                          item: items[i], selected: i == currentIndex, onTap: () => onTap(i))),
                       )),
                   ]),
                 ),

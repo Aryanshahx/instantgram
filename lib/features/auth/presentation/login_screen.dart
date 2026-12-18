@@ -9,6 +9,7 @@ import '../../../shared/widgets/ig_text_field.dart';
 import '../../../core/services/saved_accounts.dart';
 import '../../../shared/widgets/avatar.dart';
 import '../data/auth_service.dart';
+import '../data/google_auth_flow.dart';
 import 'choose_language_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -107,6 +108,21 @@ class _LoginScreenState extends State<LoginScreen> {
       // AuthGate switches to the home screen automatically.
     } on AuthFailure catch (e) {
       _snack(e.message);
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _googleLogin() async {
+    FocusScope.of(context).unfocus();
+    if (_loading) return;
+    setState(() => _loading = true);
+    try {
+      await GoogleAuthFlow.instance.signIn();
+    } on AuthFailure catch (e) {
+      _snack(e.message);
+    } catch (_) {
+      _snack('Could not sign in with Google. Please try again.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -267,6 +283,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           label: 'Log in',
                           loading: _loading,
                           onPressed: _login,
+                        ),
+                        const SizedBox(height: 10),
+                        IgOutlineButton(
+                          height: 46,
+                          label: 'Continue with Google',
+                          onPressed: _googleLogin,
                         ),
                         const SizedBox(height: 10),
                         IgOutlineButton(
