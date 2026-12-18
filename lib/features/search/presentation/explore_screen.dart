@@ -39,7 +39,7 @@ import '../../../core/services/video_cache.dart';
 
 /// Keep phone tiles unchanged; add columns as available content width grows.
 @visibleForTesting
-int exploreColumnCount(double width) => width >= 840 ? 4 : width >= 600 ? 3 : 2;
+int exploreColumnCount(double width) => width >= 1100 ? 5 : width >= 840 ? 4 : width >= 600 ? 3 : 2;
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});

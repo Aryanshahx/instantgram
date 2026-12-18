@@ -35,21 +35,45 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<UserProfile?>(
-      stream: UserRepository.instance.watchUser(uid),
-      builder: (context, meSnap) => StreamBuilder<List<String>>(
-        stream: UserRepository.instance.followingIds(uid),
-        builder: (context, fSnap) => ValueListenableBuilder<List<String>>(
-          valueListenable: FamousIndex.instance.ids,
-          builder: (context, famous, _) => _HomeFeed(
-            me: meSnap.data,
-            uid: uid,
-            following: fSnap.data,
-            famous: famous,
+    return LayoutBuilder(builder: (context, box) {
+      final wide = MediaQuery.sizeOf(context).shortestSide >= 600 && box.maxWidth >= 850;
+      final feed = StreamBuilder<UserProfile?>(
+        stream: UserRepository.instance.watchUser(uid),
+        builder: (context, meSnap) => StreamBuilder<List<String>>(
+          stream: UserRepository.instance.followingIds(uid),
+          builder: (context, fSnap) => ValueListenableBuilder<List<String>>(
+            valueListenable: FamousIndex.instance.ids,
+            builder: (context, famous, _) => _HomeFeed(
+              me: meSnap.data, uid: uid, following: fSnap.data,
+              famous: famous, showInlineSuggestions: !wide,
+            ),
           ),
         ),
-      ),
-    );
+      );
+      if (!wide) {
+        return Center(child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720), child: feed));
+      }
+      return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: Center(child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720), child: feed))),
+        SizedBox(
+          key: const ValueKey('tablet-discover-sidebar'),
+          width: 280,
+          child: SafeArea(child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(4, 24, 16, 24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              const Card(child: SuggestedAccounts(vertical: true)),
+              const SizedBox(height: 8),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FindPeopleScreen())),
+                icon: const Icon(Icons.person_search), label: const Text('Find people'),
+              ),
+            ]),
+          )),
+        ),
+      ]);
+    });
   }
 }
 
@@ -80,10 +104,12 @@ class _HomeFeed extends StatefulWidget {
     required this.uid,
     required this.following,
     this.famous = const <String>[],
+    this.showInlineSuggestions = true,
   });
 
   final UserProfile? me;
   final String uid;
+  final bool showInlineSuggestions;
   final List<String>? following;
 
   /// 10,000+ followers: always in the feed + moments row.
@@ -305,7 +331,7 @@ class _HomeFeedState extends State<_HomeFeed> {
                 }
                 // Suggestions are occasional and stay at the same position
                 // until refresh, so they never jump while you scroll.
-                final show = _showSuggestions && posts.length >= 2;
+                final show = widget.showInlineSuggestions && _showSuggestions && posts.length >= 2;
                 final at = show ? _suggestionOffset.clamp(1, posts.length - 1) : 0;
                 return SliverList.builder(
                   itemCount: posts.length + (show ? 1 : 0),

@@ -24,7 +24,9 @@ List<UserProfile> pickSuggestedAccounts(
 
 /// A small list of real accounts, excluding the viewer, follows and blocks.
 class SuggestedAccounts extends StatefulWidget {
-  const SuggestedAccounts({super.key});
+  const SuggestedAccounts({super.key, this.vertical = false});
+
+  final bool vertical;
 
   @override
   State<SuggestedAccounts> createState() => _SuggestedAccountsState();
@@ -61,6 +63,27 @@ class _SuggestedAccountsState extends State<SuggestedAccounts> {
             );
             if (shown.isEmpty || filter.uid.isEmpty) {
               return const SizedBox.shrink();
+            }
+            if (widget.vertical) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
+                  child: Text('Suggested accounts', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                ),
+                for (final p in shown.take(5))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                    child: Row(children: [
+                      InkWell(onTap: () => openProfile(context, p.uid),
+                        child: Avatar(url: p.photoUrl, name: p.displayName, size: 38)),
+                      const SizedBox(width: 8),
+                      Expanded(child: InkWell(onTap: () => openProfile(context, p.uid),
+                        child: NameBadge(p.username, uid: p.uid,
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)))),
+                      FollowChip(targetUid: p.uid),
+                    ]),
+                  ),
+              ]);
             }
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,

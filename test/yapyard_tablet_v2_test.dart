@@ -17,7 +17,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   const items=[NavItem('Discover',Icons.home_outlined,Icons.home),
     NavItem('Clips',Icons.movie_outlined,Icons.movie),NavItem('Chats',Icons.chat_outlined,Icons.chat)];
-  testWidgets('phone navigation remains visible beside an embedded clips screen', (tester) async {
+  testWidgets('floating side navigation remains visible beside an embedded clips screen', (tester) async {
     tester.view.devicePixelRatio=1;tester.view.physicalSize=const Size(1200,800);
     addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
     var selected=-1;var closed=false;
@@ -26,7 +26,7 @@ void main() {
       child:ClipsScreen(clips:const [],embedded:true,onClose:()=>closed=true))));
     await tester.pump();
     expect(find.byType(NavigationRail),findsNothing);
-    expect(find.byType(FloatingNavBar),findsOneWidget);
+    expect(find.byType(FloatingSideNavBar),findsOneWidget);
     await tester.tap(find.byTooltip('Back'));await tester.pump();expect(closed,isTrue);
     await tester.tap(find.byIcon(Icons.chat_outlined).first);await tester.pump();expect(selected,2);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -39,7 +39,7 @@ void main() {
         debugPlayerBuilder:(context,clip,open)=>Center(child:TextButton(onPressed:open,child:Text('Open ${clip.id}'))),
         debugCommentsBuilder:(context,clip,close)=>TextButton(onPressed:close,child:Text('Comments ${clip.id}'))))));
     await tester.pump();await tester.tap(find.text('Open first'));await tester.pump();
-    expect(find.byType(FloatingNavBar),findsOneWidget);
+    expect(find.byType(FloatingSideNavBar),findsOneWidget);
     expect(find.byKey(const ValueKey('clips-tablet-comments')),findsOneWidget);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('Open first'),findsOneWidget);
@@ -65,7 +65,7 @@ void main() {
     expect(find.text('Comments one'),findsOneWidget);
     await tester.fling(find.byType(PageView).first,const Offset(0,-800),1800);await tester.pumpAndSettle();
     expect(find.text('Comments two'),findsOneWidget);
-    expect(find.byType(FloatingNavBar),findsOneWidget);
+    expect(find.byType(FloatingSideNavBar),findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
   });
   testWidgets('clips opened from another route retain tablet navigation', (tester) async {
@@ -79,7 +79,7 @@ void main() {
       body:TextButton(onPressed:()=>Navigator.of(context).push(MaterialPageRoute<void>(
         builder:(_)=>const ClipsScreen(clips:[]))),child:const Text('Open clip'))))));
     await tester.tap(find.text('Open clip'));await tester.pumpAndSettle();
-    expect(find.byType(FloatingNavBar),findsOneWidget);
+    expect(find.byType(FloatingSideNavBar),findsOneWidget);
     expect(find.byType(NavigationRail),findsNothing);
     await tester.tap(find.byIcon(Icons.chat_bubble_outline));await tester.pumpAndSettle();
     expect(selected,3);expect(find.text('Open clip'),findsOneWidget);

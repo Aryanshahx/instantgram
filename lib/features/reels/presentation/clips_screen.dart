@@ -293,11 +293,16 @@ class _ClipsScreenState extends State<ClipsScreen> {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         backgroundColor: Colors.black,
-        bottomNavigationBar: !widget.embedded && MediaQuery.sizeOf(context).shortestSide >= 600 &&
-            TabletShellNavigation.select != null
-          ? Center(heightFactor: 1, child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: FloatingNavBar(items: yapyardNavItems, currentIndex: 2,
+        body: LayoutBuilder(builder: (context, constraints) {
+          final routeSideNav = !widget.embedded && MediaQuery.sizeOf(context).shortestSide >= 600 &&
+              TabletShellNavigation.select != null;
+          final availableWidth = constraints.maxWidth - (routeSideNav ? 200 : 0);
+          final sideComments = MediaQuery.sizeOf(context).shortestSide >= 600 &&
+              availableWidth >= 456;
+          final comments = sideComments ? _sideComments : null;
+          return Row(children: [
+            if (routeSideNav)
+              FloatingSideNavBar(items: yapyardNavItems, currentIndex: 2,
                 onTap: (index) {
                   final select = TabletShellNavigation.select;
                   Navigator.of(context).popUntil((route) => route.isFirst);
@@ -307,14 +312,7 @@ class _ClipsScreenState extends State<ClipsScreen> {
                   final create = TabletShellNavigation.create;
                   Navigator.of(context).popUntil((route) => route.isFirst);
                   create?.call();
-                },
-              )))
-          : null,
-        body: LayoutBuilder(builder: (context, constraints) {
-          final sideComments = MediaQuery.sizeOf(context).shortestSide >= 600 &&
-              constraints.maxWidth >= 600;
-          final comments = sideComments ? _sideComments : null;
-          return Row(children: [
+                }),
             Expanded(child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 680),
@@ -449,7 +447,7 @@ class _ClipsScreenState extends State<ClipsScreen> {
               child: comments == null ? const SizedBox.shrink(key: ValueKey('no-clip-comments')) :
                 SizedBox(
                   key: const ValueKey('clips-tablet-comments'),
-                  width: math.min(360, constraints.maxWidth * 0.42),
+                  width: math.min(360, availableWidth * 0.42),
                   child: DecoratedBox(
                     decoration: const BoxDecoration(border: Border(left: BorderSide(color: AppColors.border))),
                     child: Material(

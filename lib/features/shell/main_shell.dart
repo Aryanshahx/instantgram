@@ -236,7 +236,7 @@ class _MainShellState extends State<MainShell> {
       for (var i = 0; i < pages.length; i++)
         Center(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: i == 0 ? 720 : i == 3 ? 1200 : 960),
+            constraints: BoxConstraints(maxWidth: i == 0 || i == 1 || i == 3 ? 1200 : 960),
             child: SizedBox.expand(child: pages[i]),
           ),
         ),
@@ -271,7 +271,7 @@ class _MainShellState extends State<MainShell> {
   }
 }
 
-/// Uses the same floating navigation on phones and tablets.
+/// Uses the same floating navigation horizontally on phones and vertically on tablets.
 class AdaptiveNavigationShell extends StatelessWidget {
   const AdaptiveNavigationShell({
     super.key,
@@ -291,19 +291,18 @@ class AdaptiveNavigationShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+    if (tablet) {
+      return Scaffold(body: Row(children: [
+        FloatingSideNavBar(items: items, currentIndex: currentIndex,
+          onTap: onTap, onCreate: onCreate),
+        Expanded(child: child),
+      ]));
+    }
     return Scaffold(
-      // Keep the phone's overlay behavior; give tablet content its own space
-      // so the same floating bar never covers video controls or the composer.
-      extendBody: !tablet,
+      extendBody: true,
       body: child,
-      bottomNavigationBar: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: tablet ? 720 : double.infinity),
-          child: FloatingNavBar(items: items, currentIndex: currentIndex,
-            onTap: onTap, onCreate: onCreate),
-        ),
-      ),
+      bottomNavigationBar: FloatingNavBar(items: items, currentIndex: currentIndex,
+        onTap: onTap, onCreate: onCreate),
     );
   }
 }

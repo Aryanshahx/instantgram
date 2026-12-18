@@ -154,7 +154,7 @@ class PostTile extends StatelessWidget {
   }
 }
 
-/// 3-column square grid (profile / saved).
+/// Adaptive profile/saved grid; phones keep the original three columns.
 class PostGrid extends StatelessWidget {
   const PostGrid({
     super.key,
@@ -189,10 +189,13 @@ class PostGrid extends StatelessWidget {
         ],
       );
     }
-    return GridView.builder(
+    return LayoutBuilder(builder: (context, box) {
+      final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+      final columns = !tablet ? 3 : box.maxWidth >= 1100 ? 5 : box.maxWidth >= 800 ? 4 : 3;
+      return GridView.builder(
       padding: const EdgeInsets.fromLTRB(2, 2, 2, 110),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
         mainAxisSpacing: 2,
         crossAxisSpacing: 2,
         childAspectRatio: 0.8,
@@ -208,5 +211,6 @@ class PostGrid extends StatelessWidget {
         ),
       ),
     );
+    });
   }
 }

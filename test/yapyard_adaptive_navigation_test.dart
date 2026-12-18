@@ -15,8 +15,9 @@ void main() {
     expect(exploreColumnCount(400), 2);
     expect(exploreColumnCount(620), 3);
     expect(exploreColumnCount(900), 4);
+    expect(exploreColumnCount(1200), 5);
   });
-  testWidgets('phones and tablets both use the phone navigation bar', (tester) async {
+  testWidgets('phones use bottom bar; tablets use the same floating design vertically', (tester) async {
     var selected = -1;
     var creates = 0;
     Widget screen() => MaterialApp(
@@ -36,10 +37,11 @@ void main() {
     expect(find.byType(NavigationRail), findsNothing);
     tester.view.physicalSize = const Size(800, 1280);
     await tester.pumpAndSettle();
-    expect(find.byType(FloatingNavBar), findsOneWidget);
+    expect(find.byType(FloatingSideNavBar), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsNothing);
     tester.view.physicalSize = const Size(1000, 800);
     await tester.pumpAndSettle();
-    expect(find.byType(FloatingNavBar), findsOneWidget);
+    expect(find.byType(FloatingSideNavBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
     await tester.tap(find.byIcon(Icons.chat_outlined).first);
     expect(selected, 2);
@@ -47,8 +49,14 @@ void main() {
     expect(creates, 1);
     tester.view.physicalSize = const Size(1280, 800);
     await tester.pumpAndSettle();
-    expect(find.byType(FloatingNavBar), findsOneWidget);
+    expect(find.byType(FloatingSideNavBar), findsOneWidget);
     expect(find.byType(NavigationRail), findsNothing);
+    expect(tester.getTopLeft(find.byKey(const ValueKey('floating-side-pill'))).dx,
+        lessThan(tester.getTopLeft(find.text('Content')).dx));
+    tester.view.physicalSize = const Size(1000, 600);
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingSideNavBar), findsOneWidget);
+    expect(tester.takeException(), isNull);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
   });

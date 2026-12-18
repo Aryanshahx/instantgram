@@ -95,6 +95,58 @@ class FloatingNavBar extends StatelessWidget {
   }
 }
 
+/// The phone's exact floating pill, selection and create button, arranged
+/// vertically for tablets. The column scrolls if the viewport is very short.
+class FloatingSideNavBar extends StatelessWidget {
+  const FloatingSideNavBar({super.key, required this.items, required this.currentIndex,
+    required this.onTap, required this.onCreate});
+  final List<NavItem> items;
+  final int currentIndex;
+  final ValueChanged<int> onTap;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 1.15,
+    child: SafeArea(
+      right: false,
+      child: SizedBox(
+        width: 200,
+        child: Center(child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(26),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+                child: Container(
+                  key: const ValueKey('floating-side-pill'),
+                  width: 184,
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.navBar.withValues(alpha: 0.88),
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    for (var i = 0; i < items.length; i++)
+                      SizedBox(height: 48, width: double.infinity, child: Center(
+                        child: _NavButton(key: ValueKey('side-${items[i].label}'),
+                          item: items[i], selected: i == currentIndex, onTap: () => onTap(i)),
+                      )),
+                  ]),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            _CreateButton(onTap: onCreate),
+          ]),
+        )),
+      ),
+    ),
+  );
+}
+
 class _NavButton extends StatelessWidget {
   const _NavButton({
     super.key,
